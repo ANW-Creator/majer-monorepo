@@ -25,6 +25,27 @@
 
 ## Entries
 
+## 2026-06-12 02:30 — Betriebssystem-Session: Git-Abschluss, Website live gesehen, Dashboard, Markov 2.0, Jarvis-Stilllegung, Agent-OS
+**Goal:** 389 uncommittete Änderungen abschließen, Website sichtbar machen, Impressum/Datenschutz prüfen, jarvis entsorgen, HEINRICH-OS-Dashboard (Zero One Day 1), Markov-2.0-Skill, Agent-OS-Architektur.
+**Done:**
+- Git: json/-Löschungen wiederhergestellt (290 Dateien, war NICHT gewollt), 7 logische Commits, Working Tree sauber, pnpm build grün
+- Impressum/Datenschutz auditiert: §5 TMG→DDG korrigiert, Kontakt auf vorstand@majer-bildung.de, Stand Juni 2026. Pflichtangaben vollständig (Anschrift Marlow, i.G.-Hinweis, Art.-13-Katalog, Aufsichtsbehörden)
+- jarvis: LaunchAgent com.majer.jarvis gestoppt (lief seit Tagen, schrieb ins Repo), Prozess beendet, plist entfernt, Code nach archives/jarvis-v1/; media_ingest entkoppelt (tools/config.json, läuft auf System-python3 3.9)
+- Website live gesehen: dev-Server :3001, 8 Routen per Playwright gescreenshotet (.tmp/screenshots/) — Persona-Modal + MAJER-OS-Cockpit rendern sauber
+- dashboard/heinrich-os.html: Space-Mono-Terminal-OS, Berlin/CET, Krypto live (CoinGecko: BTC/ETH/BNB/XRP), Rohstoffe Gold/Silber/Öl/Platin (Yahoo, ehrlicher CORS-Fallback), News klar als BEISPIEL gelabelt
+- Skill markov-2-hedge-fund-method: 3 Fixes implementiert (Stride-Sampling beide Matrizen, programmatischer Label-Selbstcheck mit Abbruch bei FAIL, FILTER/STANDALONE). SPY-10y-Demo: Legacy-Diagonale 77/93/72%% vs ehrlich 9/82/17%%; walk-forward Sharpe filter 0.50 (fixed) vs -0.29 (legacy); Equity-PNG erzeugt
+- Vault: 50-Technik/agent-os-architektur.md (Schichten, 3-Stufen-Roadmap, HITL-Gates) + Home.md-Link
+**In Progress:** nichts Halbes.
+**Blocked:** Pine-Script-FPU (Prompt unvollständig + braucht Claude-Code-Neustart für TradingView MCP) — eigene Session. UGC-Material-Sichtung: Ablageort unbekannt.
+**Next Step:** Stufe 1 Agent-OS: Google-Calendar+Gmail-Connector authentifizieren, Morning-Briefing-Routine 07:30 anlegen. Danach Website-Supermarkt Block 1.
+**Files touched:**
+- dashboard/heinrich-os.html, tools/config.json, ~/.claude/skills/markov-2-hedge-fund-method/* (added)
+- apps/verein impressum+datenschutz+api-Routen, tools/media_ingest.py, .claude/skills/media-ingest/SKILL.md (modified)
+- tools/jarvis → archives/jarvis-v1 (moved), ~/Library/LaunchAgents/com.majer.jarvis.plist (removed)
+**DSGVO touched:** yes — Rechtsseiten aktualisiert (DDG, Vereins-Mailadresse)
+**Decision Log entry needed:** yes (jarvis archiviert; Claude Code = der Agent; json-Restore)
+
+
 ## 2026-06-11 23:55 — Obsidian-Migration, Media-Ingest (DLP), Canva-Slideshow-Pipeline, 2 Curriculum-Prompts
 **Goal:** Ordnung: Vault im Monorepo als Single Source of Truth, yt-dlp-Ingest für Insta/TikTok, kostenlose Slideshow/Video-Produktion verifizieren, Prompts für Supermarkt-Website + 30-Workshops-Überarbeitung.
 **Done:**

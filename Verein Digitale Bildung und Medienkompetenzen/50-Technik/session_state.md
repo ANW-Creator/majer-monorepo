@@ -9,34 +9,29 @@
 
 ## Current State
 
-**Last updated:** 2026-06-11 by Claude (Session: Obsidian-Migration + Media-Ingest + Slideshow-Pipeline)
-**Active branch:** `main` (389 uncommittete Änderungen im Working Tree — Migration noch nicht committet)
-**Active systems:** Vault (Single Source of Truth) + `tools/jarvis/` + `tools/media_ingest.py`
-**Active milestone:** Website-Demo "Supermarkt" muss in Kürze stehen — Prompt liegt bereit
+**Last updated:** 2026-06-12 by Claude (Session: Betriebssystem — Git-Abschluss, Dashboard, Markov 2.0)
+**Active branch:** `main` (Working Tree sauber, 7 Commits heute)
+**Active systems:** Vault + media_ingest (entkoppelt) + dashboard/heinrich-os.html + Skill markov-2-hedge-fund-method
+**Active milestone:** Agent-OS Stufe 1 (Calendar/Gmail + Morning Briefing) → dann Website-Supermarkt Block 1
 
 ### Active Work
-Vault im Monorepo ist jetzt Single Source of Truth (docs/ vollständig migriert, Referenzen in
-CLAUDE.md/Hooks/Skills/Workflows umgestellt, jarvis liest neuen Vault). Media-Ingest-Pipeline
-(yt-dlp, volle Analyse nach 40-Vorbilder/) gebaut + getestet. Canva-Slideshow-Pipeline verifiziert
-(replace_text-Pflicht für exakten Wortlaut — KI-Generierung verstümmelt Text). Zwei fertige
-Prompts in 20-Curriculum/: Website-Supermarkt (mit Demo-Schnitt, Recht, Finanzen) und
-30-Workshops-Überarbeitung.
+Alles committet. Website auf :3001 verifiziert (8 Routen-Screenshots). jarvis vollständig still
+(LaunchAgent weg, archives/jarvis-v1). HEINRICH-OS-Dashboard live mit CoinGecko. Markov 2.0
+installiert + SPY-Demo gelaufen. Agent-OS-Architektur dokumentiert (50-Technik/agent-os-architektur.md).
 
 **Nächste konkrete Aufgabe:**
-1. Migration committen (ein sauberer Commit nur für die Vault-Migration, getrennt von den apps/verein-Änderungen)
-2. `prompt-website-supermarkt.md` in neue Session → Block 1 (Demo-Schnitt) planen + bauen
-3. Ersten echten TikTok/Insta-Link durch media_ingest schicken (Echttest)
+1. Google Calendar + Gmail Connector authentifizieren → Morning-Briefing-Routine (07:30) anlegen
+2. Website-Supermarkt: Vault/20-Curriculum/prompt-website-supermarkt.md → Block 1 planen
+3. Pine-Script-FPU: vollständigen Prompt in frischer Session senden (MCP-Install + Neustart nötig)
 
 ### Open Issues
-- **apps/verein: Impressum + Datenschutz + 5 weitere Seiten sind im Working Tree GELÖSCHT (uncommitted `D`)** — vor Demo klären: gewollt (Redesign) oder wiederherstellen? Ohne Impressum/Datenschutz kein Launch (Pflichtseiten)
-- 389 uncommittete Änderungen auf main — Commit-Hygiene herstellen bevor weitergebaut wird
-- Step 1 (BLOCKER YT Agent): SSH auf VPS root@187.127.70.15 → Logs → Root Cause zero_rules
-- LaunchAgent nicht aktiviert (manuell nach Test)
-- apps/verein nie visuell getestet (offen seit 2026-05-08)
-- AVV-Status mit Hostinger ausstehend (Recht!)
-- Cloudflare DNS für nova-tive.com noch nicht auf VPS-IP
-- TikTok/Insta-Echttest media_ingest ausstehend (Instagram braucht ggf. --cookies-browser chrome)
-- faster-whisper nicht installiert — Videos ohne Captions bekommen kein Transkript (optional: pip3 install faster-whisper)
+- AVV-Status mit Hostinger ausstehend (Recht) — Hinweis steht in Datenschutzerklärung
+- Vereinssitz Berlin offen (Impressum nutzt Marlow + "Tätigkeitsschwerpunkt Berlin" — korrekt solange i.G.)
+- VPS-Deployment Phase 4 (SSH-Inspektion zuerst); Cloudflare DNS nova-tive.com offen
+- TikTok/Insta-Echttest media_ingest ausstehend (Instagram ggf. --cookies-browser chrome)
+- faster-whisper optional nicht installiert (Videos ohne Captions → kein Transkript)
+- UGC-Material für Fremde (Bilder/Accounts): Ablageort von Heinrich erfragen
+- archives/jarvis-v1/.venv defekt durch Verschiebung (Shebangs) — Playwright weiter nutzbar via `.venv/bin/python -m`
 
 
 ### Stack Snapshot
@@ -223,3 +218,7 @@ Schema:
 
 ### 2026-06-11 — Slideshows via Canva MCP, Wortlaut nur per replace_text
 **Entscheidung:** Canva MCP ist Produktionsweg (Heinrichs Wahl). Verifizierter Befund: generate-design erfindet Text — exakter Wortlaut MUSS per Editing-Transaction (replace_text) gesetzt werden. Plan B dokumentiert: HTML+Playwright. Doku: 50-Technik/slideshow-video-pipeline.md.
+
+### 2026-06-12 — Claude Code IST der Agent (kein zweiter Bot)
+**Entscheidung:** jarvis-v1 stillgelegt + archiviert (LaunchAgent entfernt). Agent-OS = Claude Code als Gehirn, Vault als Gedächtnis, Skills als Fähigkeiten, Routinen für Proaktivität, VPS als 24/7-Muskel. Architektur: 50-Technik/agent-os-architektur.md. Heinrich = HITL-Kritiker.
+**Außerdem:** json/-Template-Löschung war ungewollt → restauriert. Markov 2.0 als eigener Skill neben v1.

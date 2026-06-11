@@ -1,0 +1,326 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>HEINRICH OS // V1.0</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Space+Mono:ital,wght@0,400;0,700;1,400;1,700&display=swap');
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+body {
+  background: #1a1815;
+  color: #e2d5bc;
+  font-family: 'Space Mono', 'Courier New', monospace;
+}
+
+/* ── Header bar ── */
+.headerbar {
+  height: 34px;
+  background: #141210;
+  border-bottom: 1px solid #2b2820;
+  padding: 0 20px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 11px;
+  color: #7a6f5e;
+  letter-spacing: 0.05em;
+}
+
+/* ── Greeting section ── */
+.greeting-section {
+  padding: 24px 20px 16px;
+  border-bottom: 1px solid #2b2820;
+  display: flex;
+  justify-content: space-between;
+}
+.session-label {
+  font-size: 10px;
+  color: #7a6f5e;
+  letter-spacing: 0.1em;
+  margin-bottom: 8px;
+}
+.greeting {
+  font-size: 44px;
+  line-height: 1;
+  color: #e2d5bc;
+  font-weight: 400;
+}
+.greeting .name {
+  font-style: italic;
+  font-weight: 700;
+}
+.date-line {
+  font-size: 11px;
+  color: #7a6f5e;
+  margin-top: 10px;
+}
+.clock {
+  font-size: 52px;
+  font-weight: 700;
+  color: #e2d5bc;
+  letter-spacing: -0.02em;
+  text-align: right;
+}
+.clock-sub {
+  font-size: 10px;
+  color: #7a6f5e;
+  text-align: right;
+}
+
+/* ── Grid ── */
+.grid {
+  display: grid;
+  grid-template-columns: 23% 50% 27%;
+  gap: 14px;
+  padding: 16px 20px;
+}
+.col { display: flex; flex-direction: column; gap: 14px; }
+
+/* ── Panels ── */
+.panel {
+  background: #1e1c18;
+  border: 1px solid #2b2820;
+  border-top: 1px solid #2b2820;
+  padding: 14px 16px;
+  transition: border-top-color 0.2s ease;
+}
+.panel:hover { border-top: 2px solid #2e2c28; padding-top: 13px; }
+.panel-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 14px;
+  padding-bottom: 10px;
+  border-bottom: 1px solid #2b2820;
+}
+.panel-title {
+  font-size: 10px;
+  color: #7a6f5e;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+.panel-status {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 10px;
+  color: #7a6f5e;
+}
+.dot { width: 6px; height: 6px; border-radius: 50%; background: #5c9e5c; display: inline-block; }
+.dot.amber { background: #c49a2a; }
+
+/* ── Priority queue ── */
+.prio-row {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  padding: 8px 0;
+  font-size: 13px;
+}
+.prio-row .box { color: #7a6f5e; }
+.prio-row .tag { margin-left: auto; font-size: 10px; color: #7a6f5e; text-transform: uppercase; letter-spacing: 0.08em; }
+
+/* ── Watchlist rows ── */
+.w-row {
+  display: flex;
+  align-items: baseline;
+  padding: 9px 0;
+  font-size: 14px;
+  border-bottom: 1px solid #23211c;
+}
+.w-row:last-child { border-bottom: none; }
+.w-row .ticker { font-weight: 700; width: 90px; }
+.w-row .price { margin-left: auto; }
+.w-row .chg { width: 110px; text-align: right; }
+.pos { color: #5c9e5c; }
+.neg { color: #c44a3a; }
+.muted { color: #7a6f5e; }
+
+/* ── News ── */
+.news-card { padding: 9px 0; border-bottom: 1px solid #23211c; }
+.news-card:last-child { border-bottom: none; }
+.news-card .headline { font-size: 12px; color: #e2d5bc; line-height: 1.45; }
+.news-card .meta { font-size: 10px; color: #7a6f5e; margin-top: 4px; }
+</style>
+</head>
+<body>
+
+<div class="headerbar">
+  <span>HEINRICH OS // V1.0 &middot; INTERNAL // BERLIN &middot; CET</span>
+  <span>&#9676; REFRESH&nbsp;&nbsp;&nbsp;SYNCED <span id="synced-top">--:--</span></span>
+</div>
+
+<div class="greeting-section">
+  <div>
+    <div class="session-label">00 // SESSION &middot; HEINRICH OS V1.0</div>
+    <div class="greeting"><span id="greet-time">Good morning</span>, <span class="name">Heinrich.</span></div>
+    <div class="date-line" id="date-line">—</div>
+  </div>
+  <div>
+    <div class="clock" id="clock">--:--:--</div>
+    <div class="clock-sub">SYNCED <span id="synced">--:--</span> &middot; CET &middot; BERLIN</div>
+  </div>
+</div>
+
+<div class="grid">
+  <!-- LEFT -->
+  <div class="col">
+    <div class="panel">
+      <div class="panel-header">
+        <span class="panel-title">01 // Priority Queue</span>
+        <span class="panel-status">3 ACTIVE</span>
+      </div>
+      <div class="prio-row"><span class="box">[ ]</span> Website-Demo "Supermarkt" bauen <span class="tag">verein</span></div>
+      <div class="prio-row"><span class="box">[ ]</span> Vereinssitz Berlin sichern <span class="tag">verein</span></div>
+      <div class="prio-row"><span class="box">[ ]</span> Social-Media-Start (Content-Pipeline) <span class="tag">brand</span></div>
+    </div>
+  </div>
+
+  <!-- CENTER -->
+  <div class="col">
+    <div class="panel">
+      <div class="panel-header">
+        <span class="panel-title">R1 // Crypto Watchlist</span>
+        <span class="panel-status"><span class="dot" id="crypto-dot"></span> <span id="crypto-status">LIVE &middot; COINGECKO</span></span>
+      </div>
+      <div id="crypto-rows"><div class="w-row"><span class="muted">lade…</span></div></div>
+    </div>
+
+    <div class="panel">
+      <div class="panel-header">
+        <span class="panel-title">R2 // Rohstoffe Watchlist</span>
+        <span class="panel-status"><span class="dot" id="cmdty-dot"></span> <span id="cmdty-status">LIVE &middot; YAHOO</span></span>
+      </div>
+      <div id="cmdty-rows"><div class="w-row"><span class="muted">lade…</span></div></div>
+    </div>
+  </div>
+
+  <!-- RIGHT -->
+  <div class="col">
+    <div class="panel">
+      <div class="panel-header">
+        <span class="panel-title">C1 // News Feed</span>
+        <span class="panel-status"><span class="dot amber"></span> LAST 6</span>
+      </div>
+      <div id="news-rows"></div>
+      <div class="news-card"><div class="meta">STATIC &middot; BEISPIEL-FEED &middot; KEINE ECHTEN MELDUNGEN &middot; TÄGLICH ERSETZEN</div></div>
+    </div>
+  </div>
+</div>
+
+<script>
+// ── Konfiguration: hier Ticker/Prioritäten ändern ──
+const CRYPTO = [
+  { ticker: "BTC", id: "bitcoin" },
+  { ticker: "ETH", id: "ethereum" },
+  { ticker: "BNB", id: "binancecoin" },
+  { ticker: "XRP", id: "ripple" },
+];
+const COMMODITIES = [
+  { ticker: "GOLD",   symbol: "GC=F" },
+  { ticker: "SILBER", symbol: "SI=F" },
+  { ticker: "WTI ÖL", symbol: "CL=F" },
+  { ticker: "PLATIN", symbol: "PL=F" },
+];
+// Statischer Beispiel-Feed — Themen: KI, Bildung Berlin, Krypto/Makro, Trading.
+// Bewusst als Platzhalter gelabelt; echte Headlines liefert später eine Server-Routine.
+const NEWS = [
+  { h: "Beispiel: KI-Agenten-Frameworks — was diese Woche relevant ist", s: "KI/AUTOMATION", t: 2 },
+  { h: "Beispiel: Berliner Senat — neue Mittel für Medienkompetenz-Projekte", s: "BILDUNG BERLIN", t: 4 },
+  { h: "Beispiel: BTC-Marktstruktur — Funding und offene Positionen", s: "KRYPTO/MAKRO", t: 5 },
+  { h: "Beispiel: Gold/Silber-Ratio — Stand und Interpretation", s: "TRADING", t: 7 },
+  { h: "Beispiel: EZB-Termine der Woche im Überblick", s: "MAKRO", t: 9 },
+  { h: "Beispiel: Jugendförderung — Fristen im Landesjugendplan", s: "BILDUNG BERLIN", t: 12 },
+];
+
+// ── Uhr + Begrüßung ──
+function pad(n) { return String(n).padStart(2, "0"); }
+function tick() {
+  const now = new Date();
+  document.getElementById("clock").textContent =
+    pad(now.getHours()) + ":" + pad(now.getMinutes()) + ":" + pad(now.getSeconds());
+  const h = now.getHours();
+  document.getElementById("greet-time").textContent =
+    h >= 5 && h <= 11 ? "Good morning" : h >= 12 && h <= 17 ? "Good afternoon" : "Good evening";
+}
+setInterval(tick, 1000);
+tick();
+
+const now = new Date();
+const start = new Date(now.getFullYear(), 0, 0);
+const dayOfYear = Math.floor((now - start) / 86400000);
+const week = Math.ceil(dayOfYear / 7);
+const weekdays = ["SONNTAG","MONTAG","DIENSTAG","MITTWOCH","DONNERSTAG","FREITAG","SAMSTAG"];
+const months = ["JANUAR","FEBRUAR","MÄRZ","APRIL","MAI","JUNI","JULI","AUGUST","SEPTEMBER","OKTOBER","NOVEMBER","DEZEMBER"];
+document.getElementById("date-line").textContent =
+  weekdays[now.getDay()] + ", " + pad(now.getDate()) + " " + months[now.getMonth()] + " " +
+  now.getFullYear() + " · DAY " + dayOfYear + " / 365 · WK " + week;
+const synced = pad(now.getHours()) + ":" + pad(now.getMinutes());
+document.getElementById("synced").textContent = synced;
+document.getElementById("synced-top").textContent = synced;
+
+// ── Krypto (CoinGecko, live) ──
+async function loadCrypto() {
+  const rows = document.getElementById("crypto-rows");
+  try {
+    const ids = CRYPTO.map(c => c.id).join(",");
+    const res = await fetch("https://api.coingecko.com/api/v3/simple/price?ids=" + ids + "&vs_currencies=usd&include_24hr_change=true");
+    const data = await res.json();
+    rows.innerHTML = CRYPTO.map(c => {
+      const d = data[c.id];
+      if (!d) return rowHtml(c.ticker, "—", null);
+      return rowHtml(c.ticker, "$" + d.usd.toLocaleString("en-US", { maximumFractionDigits: 2 }), d.usd_24h_change);
+    }).join("");
+  } catch (e) {
+    rows.innerHTML = CRYPTO.map(c => rowHtml(c.ticker, "—", null)).join("");
+    document.getElementById("crypto-dot").classList.add("amber");
+    document.getElementById("crypto-status").textContent = "OFFLINE";
+  }
+}
+
+// ── Rohstoffe (Yahoo; im Browser meist CORS-geblockt → ehrlicher Fallback) ──
+async function loadCommodities() {
+  const rows = document.getElementById("cmdty-rows");
+  const results = await Promise.all(COMMODITIES.map(async c => {
+    try {
+      const res = await fetch("https://query1.finance.yahoo.com/v8/finance/chart/" + encodeURIComponent(c.symbol) + "?interval=1d&range=1d");
+      const j = await res.json();
+      const meta = j.chart.result[0].meta;
+      const price = meta.regularMarketPrice;
+      const prev = meta.chartPreviousClose || meta.previousClose;
+      const chg = prev ? ((price - prev) / prev) * 100 : null;
+      return rowHtml(c.ticker, "$" + price.toLocaleString("en-US", { maximumFractionDigits: 2 }), chg);
+    } catch (e) {
+      return rowHtml(c.ticker, '<span class="muted">— (markets closed)</span>', null);
+    }
+  }));
+  rows.innerHTML = results.join("");
+  if (results.every(r => r.includes("markets closed"))) {
+    document.getElementById("cmdty-dot").classList.add("amber");
+    document.getElementById("cmdty-status").textContent = "STATIC · CORS";
+  }
+}
+
+function rowHtml(ticker, price, chg) {
+  let chgHtml = '<span class="chg muted">—</span>';
+  if (chg !== null && chg !== undefined && !isNaN(chg)) {
+    const cls = chg >= 0 ? "pos" : "neg";
+    const sign = chg >= 0 ? "+" : "";
+    chgHtml = '<span class="chg ' + cls + '">[' + sign + chg.toFixed(2) + '%]</span>';
+  }
+  return '<div class="w-row"><span class="ticker">' + ticker + '</span><span class="price">' + price + '</span>' + chgHtml + '</div>';
+}
+
+// ── News (statisch, klar gelabelt) ──
+document.getElementById("news-rows").innerHTML = NEWS.map(n =>
+  '<div class="news-card"><div class="headline">' + n.h + '</div><div class="meta">' + n.s + ' · ' + n.t + 'h ago</div></div>'
+).join("");
+
+loadCrypto();
+loadCommodities();
+</script>
+</body>
+</html>

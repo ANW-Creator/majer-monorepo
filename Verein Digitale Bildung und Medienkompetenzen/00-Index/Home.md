@@ -45,6 +45,7 @@ Automatisch befüllt durch `tools/media_ingest.py`: pro Link eine Analyse-Note (
 - [[n8n-workflow-library]] — Workflow-Katalog
 - [[security-audit]] — Sicherheits-Befunde
 - [[slideshow-video-pipeline]] — verifizierter Canva-Workflow, kostenlose KI-Bilder, FFmpeg-Video-Weg
+- [[agent-os-architektur]] — EIN Agent für alles: Schichten, 3-Stufen-Roadmap, HITL-Gates
 - `tools/` — 28 Video-Wissensdokumente (video-01 bis video-27 + video-creation/)
 - `jarvis/`, `nova/`, `assets/`
 
