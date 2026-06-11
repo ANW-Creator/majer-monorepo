@@ -1,0 +1,106 @@
+{
+  "_meta": {
+    "name": "Nova-EA Signal Router",
+    "description": "Receives TradingView webhook, validates bridge health, enriches with COT bias, forwards to MT5 bridge.",
+    "version": "1.0"
+  },
+  "nodes": [
+    {
+      "id": "webhook_in",
+      "type": "n8n-nodes-base.webhook",
+      "name": "TradingView Alert",
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "nova-ea-signal",
+        "responseMode": "onReceived",
+        "responseData": "firstEntryJson"
+      },
+      "notes": "URL: https://n8n.YOUR_DOMAIN/webhook/nova-ea-signal — set in TradingView Alert"
+    },
+    {
+      "id": "check_bridge_health",
+      "type": "n8n-nodes-base.postgres",
+      "name": "Check Bridge Health",
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "SELECT overall_status FROM bridge_health WHERE checked_at > NOW() - INTERVAL '3 minutes' ORDER BY checked_at DESC LIMIT 1"
+      },
+      "notes": "If status != 'healthy', abort signal processing"
+    },
+    {
+      "id": "health_gate",
+      "type": "n8n-nodes-base.if",
+      "name": "Bridge Healthy?",
+      "parameters": {
+        "conditions": {
+          "string": [{"value1": "={{$json.overall_status}}", "operation": "equals", "value2": "healthy"}]
+        }
+      }
+    },
+    {
+      "id": "get_cot_bias",
+      "type": "n8n-nodes-base.postgres",
+      "name": "Get COT Bias",
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "SELECT bias_factor FROM cot_data WHERE asset = '{{$json.asset}}' AND report_date > NOW() - INTERVAL '7 days' ORDER BY report_date DESC LIMIT 1"
+      },
+      "notes": "If no COT data available, defaults to 1.0 (neutral). Applied in enrich step."
+    },
+    {
+      "id": "enrich_signal",
+      "type": "n8n-nodes-base.set",
+      "name": "Enrich Signal",
+      "parameters": {
+        "values": {
+          "number": [
+            {"name": "cot_bias", "value": "={{$json.bias_factor ?? 1.0}}"}
+          ],
+          "string": [
+            {"name": "enriched_at", "value": "={{new Date().toISOString()}}"}
+          ]
+        },
+        "keepOnlySet": false
+      }
+    },
+    {
+      "id": "forward_to_bridge",
+      "type": "n8n-nodes-base.httpRequest",
+      "name": "Forward to MT5 Bridge",
+      "parameters": {
+        "method": "POST",
+        "url": "http://trading_bridge:8000/signal",
+        "bodyParametersUi": {
+          "parameter": []
+        },
+        "jsonParameters": true,
+        "bodyParametersJson": "={{JSON.stringify($json)}}",
+        "options": {
+          "timeout": 5000
+        }
+      },
+      "notes": "Internal Docker network call to webhook_receiver.py"
+    },
+    {
+      "id": "log_rejection",
+      "type": "n8n-nodes-base.telegram",
+      "name": "Alert: Bridge Not Healthy",
+      "parameters": {
+        "chatId": "={{$env.TELEGRAM_CHAT_ID}}",
+        "text": "⚠️ Nova-EA: Signal DROPPED (bridge unhealthy)\nAsset: {{$json.asset}} {{$json.direction}}\nBridge status: {{$node.check_bridge_health.json.overall_status}}"
+      }
+    }
+  ],
+  "connections": {
+    "TradingView Alert":     {"main": [[{"node": "Check Bridge Health", "type": "main", "index": 0}]]},
+    "Check Bridge Health":   {"main": [[{"node": "Bridge Healthy?",     "type": "main", "index": 0}]]},
+    "Bridge Healthy?":       {
+      "main": [
+        [{"node": "Get COT Bias", "type": "main", "index": 0}],
+        [{"node": "Alert: Bridge Not Healthy", "type": "main", "index": 0}]
+      ]
+    },
+    "Get COT Bias":          {"main": [[{"node": "Enrich Signal",        "type": "main", "index": 0}]]},
+    "Enrich Signal":         {"main": [[{"node": "Forward to MT5 Bridge","type": "main", "index": 0}]]}
+  }
+}

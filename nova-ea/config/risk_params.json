@@ -1,0 +1,95 @@
+{
+  "risk_tiers": {
+    "conservative": {
+      "base_risk_pct": 0.5,
+      "description": "3 of 5 EAs use this tier"
+    },
+    "medium": {
+      "base_risk_pct": 1.0,
+      "description": "1 of 5 EAs uses this tier"
+    },
+    "aggressive": {
+      "base_risk_pct": 1.5,
+      "description": "1 of 5 EAs uses this tier"
+    }
+  },
+
+  "current_ea_tier": "conservative",
+
+  "kill_switch": {
+    "daily_dd_pct": 2.5,
+    "halt_duration_hours": 24
+  },
+
+  "drawdown_management": {
+    "weekly_halving_threshold_pct": 5.0,
+    "weekly_halt_threshold_pct": 10.0,
+    "equity_curve_ma_period": 20,
+    "drawdown_mode_lot_multiplier": 0.5
+  },
+
+  "lot_size": {
+    "max_lot_learning_phase": 0.10,
+    "max_lot_scaled": 1.0,
+    "min_lot": 0.01,
+    "free_margin_buffer_pct": 0.10
+  },
+
+  "cot_bias": {
+    "strong_bull_z_score": 1.5,
+    "strong_bear_z_score": -1.5,
+    "neutral_zone_min": 0.5,
+    "neutral_zone_max": -0.5,
+    "strong_bull_factor": 1.5,
+    "neutral_factor": 1.0,
+    "weak_factor": 0.5,
+    "no_trade_factor": 0.0,
+    "max_data_age_days": 7,
+    "fallback_factor": 1.0
+  },
+
+  "time_rules": {
+    "rollover_start": "23:55",
+    "rollover_end": "00:15",
+    "friday_no_new_positions_after": "21:00",
+    "pre_event_protection_minutes": 30
+  },
+
+  "volatility": {
+    "atr_spike_multiplier": 3.0,
+    "atr_spike_halt_hours": 4,
+    "atr_lookback_days": 5,
+    "max_spread_multiplier": 1.5,
+    "spread_lookback_minutes": 60
+  },
+
+  "slippage": {
+    "limit_order_timeout_candles": 3
+  },
+
+  "neuralib": {
+    "min_q_direction_margin": 1.2,
+    "features_per_step": 5,
+    "time_steps": 4,
+    "total_features": 20
+  },
+
+  "backtest_targets": {
+    "min_sharpe": 1.2,
+    "max_dd_pct": 15.0,
+    "min_win_rate_pct": 42.0,
+    "min_profit_factor": 1.5,
+    "min_trades": 100,
+    "max_consecutive_losses": 6
+  },
+
+  "go_live_targets": {
+    "min_sharpe": 1.2,
+    "max_dd_pct": 15.0,
+    "min_win_rate_pct": 40.0,
+    "min_profit_factor": 1.4,
+    "min_demo_trades": 60,
+    "max_backtest_demo_deviation_pct": 30.0,
+    "min_demo_months": 3
+  }
+}

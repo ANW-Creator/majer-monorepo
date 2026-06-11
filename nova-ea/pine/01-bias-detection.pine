@@ -1,0 +1,105 @@
+//@version=6
+// Nova-EA — Layer 1: Directional Bias Detection
+// Checks 4H/1H/15m market structure alignment (2/3 majority).
+// Applies Discount/Premium zone filter (long only below EQ, short only above EQ).
+// Used as a library import in 06-full-system.pine.
+
+indicator("Nova-EA: Bias Detection", overlay = true, max_bars_back = 500)
+
+// ─── Inputs ──────────────────────────────────────────────────────────────────
+int   swingLookback = input.int(10, "Swing Lookback Bars", minval = 3, maxval = 50)
+bool  showLabels    = input.bool(true, "Show Bias Labels")
+
+// ─── Swing High / Low Detection ──────────────────────────────────────────────
+// Returns the most recent confirmed pivot high or low using ta.pivothigh/pivotlow.
+
+f_swingHigh(int lb) =>
+    ta.pivothigh(high, lb, lb)
+
+f_swingLow(int lb) =>
+    ta.pivotlow(low, lb, lb)
+
+// Tracks the most recent validated swing high and low.
+var float lastSwingHigh = na
+var float lastSwingLow  = na
+
+float ph = f_swingHigh(swingLookback)
+float pl = f_swingLow(swingLookback)
+
+if not na(ph)
+    lastSwingHigh := ph
+if not na(pl)
+    lastSwingLow := pl
+
+// ─── Single-TF Structure Direction ───────────────────────────────────────────
+// Bullish  = last close > last confirmed swing high
+// Bearish  = last close < last confirmed swing low
+// Neutral  = between levels
+
+f_tfBias(float swingHi, float swingLo, float closePrice) =>
+    if na(swingHi) or na(swingLo)
+        0  // neutral while no swing data
+    else if closePrice > swingHi
+        1  // bullish
+    else if closePrice < swingLo
+        -1 // bearish
+    else
+        0  // neutral
+
+// ─── Multi-TF Bias via Security Calls ────────────────────────────────────────
+[htfSwingHigh4h, htfSwingLow4h, htfClose4h] = request.security(syminfo.tickerid, "240",
+    [lastSwingHigh, lastSwingLow, close], barmerge.gaps_off, barmerge.lookahead_off)
+
+[itfSwingHigh1h, itfSwingLow1h, itfClose1h] = request.security(syminfo.tickerid, "60",
+    [lastSwingHigh, lastSwingLow, close], barmerge.gaps_off, barmerge.lookahead_off)
+
+[ltfSwingHigh15m, ltfSwingLow15m, ltfClose15m] = request.security(syminfo.tickerid, "15",
+    [lastSwingHigh, lastSwingLow, close], barmerge.gaps_off, barmerge.lookahead_off)
+
+int bias4h  = f_tfBias(htfSwingHigh4h,  htfSwingLow4h,  htfClose4h)
+int bias1h  = f_tfBias(itfSwingHigh1h,  itfSwingLow1h,  itfClose1h)
+int bias15m = f_tfBias(ltfSwingHigh15m, ltfSwingLow15m, ltfClose15m)
+
+// ─── 2/3 Majority Vote ───────────────────────────────────────────────────────
+int biasSum = bias4h + bias1h + bias15m
+
+// Require at least 2 timeframes in same direction (score >= 2 or <= -2)
+bool longBias  = biasSum >= 2
+bool shortBias = biasSum <= -2
+bool neutral   = not longBias and not shortBias
+
+// ─── 4H Discount / Premium Zone ──────────────────────────────────────────────
+// Only long in Discount (below EQ), only short in Premium (above EQ).
+// EQ = midpoint of current 4H swing range.
+
+float eq4h = na(htfSwingHigh4h) or na(htfSwingLow4h) ? na : (htfSwingHigh4h + htfSwingLow4h) / 2.0
+
+bool inDiscount = not na(eq4h) and close < eq4h
+bool inPremium  = not na(eq4h) and close > eq4h
+
+// Combined permission flags
+bool longAllowed  = longBias  and inDiscount
+bool shortAllowed = shortBias and inPremium
+
+// ─── Outputs for use in full-system.pine ─────────────────────────────────────
+// Export as plot values (0/1/-1) so 06-full-system.pine can read them
+// via request.security or direct variable access.
+plot(longAllowed  ? 1 : 0, "long_allowed",  display = display.none)
+plot(shortAllowed ? 1 : 0, "short_allowed", display = display.none)
+plot(bias4h,               "bias_4h",       display = display.none)
+plot(bias1h,               "bias_1h",       display = display.none)
+plot(bias15m,              "bias_15m",      display = display.none)
+plot(eq4h,                 "eq_4h",         display = display.none)
+
+// ─── Visual ──────────────────────────────────────────────────────────────────
+color bgColor = longAllowed  ? color.new(color.green, 90) :
+                shortAllowed ? color.new(color.red, 90)   :
+                color.new(color.gray, 95)
+
+bgcolor(bgColor, title = "Bias Background")
+
+if showLabels and barstate.isconfirmed
+    string lbl = longAllowed ? "LONG BIAS" : shortAllowed ? "SHORT BIAS" : "NEUTRAL"
+    color  clr = longAllowed ? color.green  : shortAllowed ? color.red    : color.gray
+    label.new(bar_index, high, lbl, color = clr, textcolor = color.white,
+              style = label.style_label_down, size = size.tiny)

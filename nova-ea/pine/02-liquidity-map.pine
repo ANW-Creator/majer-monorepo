@@ -1,0 +1,124 @@
+//@version=6
+// Nova-EA — Layer 2: Liquidity Map
+// Identifies PDH/PDL and Asia Session High/Low.
+// Detects valid liquidity sweeps using RVol filter (>= 1.5x) and SFP wick check.
+
+indicator("Nova-EA: Liquidity Map", overlay = true, max_bars_back = 500)
+
+// ─── Inputs ──────────────────────────────────────────────────────────────────
+float rvolThreshold    = input.float(1.5,  "RVol Sweep Threshold",    minval = 1.0, step = 0.1)
+int   rvolLookback     = input.int(10,     "RVol Lookback Candles",   minval = 5,  maxval = 30)
+float wickMinPct       = input.float(0.30, "Min Wick % of Candle",    minval = 0.1, step = 0.05)
+bool  showLevels       = input.bool(true,  "Show Key Levels")
+bool  showSweepLabels  = input.bool(true,  "Show Sweep Labels")
+
+// ─── Asia Session: 00:00 – 06:00 UTC ─────────────────────────────────────────
+// Computes the session high/low and resets each new Asia session.
+
+bool isAsiaSession = (hour(time, "UTC") >= 0 and hour(time, "UTC") < 6)
+
+var float asiaHigh = na
+var float asiaLow  = na
+var float lastAsiaHigh = na
+var float lastAsiaLow  = na
+var bool  asiaSessionActive = false
+
+// Detect session transitions
+bool asiaStart = isAsiaSession and not asiaSessionActive
+bool asiaEnd   = not isAsiaSession and asiaSessionActive
+
+if asiaStart
+    asiaHigh := high
+    asiaLow  := low
+    asiaSessionActive := true
+
+if isAsiaSession
+    asiaHigh := math.max(asiaHigh, high)
+    asiaLow  := math.min(asiaLow,  low)
+
+if asiaEnd
+    lastAsiaHigh := asiaHigh
+    lastAsiaLow  := asiaLow
+    asiaSessionActive := false
+
+float ASH = lastAsiaHigh
+float ASL = lastAsiaLow
+
+// ─── Previous Day High / Low ──────────────────────────────────────────────────
+// On each new daily bar, save the prior day's high/low.
+
+[pdayHigh, pdayLow] = request.security(syminfo.tickerid, "D",
+    [high[1], low[1]], barmerge.gaps_off, barmerge.lookahead_off)
+
+float PDH = pdayHigh
+float PDL = pdayLow
+
+// ─── Relative Volume (RVol) ───────────────────────────────────────────────────
+// Current candle volume vs. SMA of last N candles.
+
+float avgVol  = ta.sma(volume, rvolLookback)
+float rVol    = avgVol > 0 ? volume / avgVol : 1.0
+
+bool highRVol = rVol >= rvolThreshold
+
+// ─── SFP / Pin Bar Detection ──────────────────────────────────────────────────
+// Wick must be >= wickMinPct of total candle range.
+// Candle must close back inside range (rejection).
+
+float candleRange = high - low
+bool wickCheck = candleRange > 0 and
+    (math.max(high - close, high - open) / candleRange >= wickMinPct or
+     math.max(close - low,  open  - low) / candleRange >= wickMinPct)
+
+// ─── Sweep Detection ─────────────────────────────────────────────────────────
+// A valid sweep requires:
+//   1. Price penetrates a key level
+//   2. High RVol on the sweep candle
+//   3. Candle closes back inside range (SFP wick)
+
+bool sweptPDH = high > PDH    and close < PDH    and highRVol and wickCheck
+bool sweptPDL = low  < PDL    and close > PDL    and highRVol and wickCheck
+bool sweptASH = not na(ASH) and high > ASH    and close < ASH    and highRVol and wickCheck
+bool sweptASL = not na(ASL) and low  < ASL    and close > ASL    and highRVol and wickCheck
+
+bool bullishSweep = sweptPDL or sweptASL  // swept below → expect reversal up
+bool bearishSweep = sweptPDH or sweptASH  // swept above → expect reversal down
+
+string sweepLevel = sweptPDL ? "PDL" : sweptASL ? "ASL" : sweptPDH ? "PDH" : sweptASH ? "ASH" : ""
+
+// ─── Outputs ─────────────────────────────────────────────────────────────────
+plot(bullishSweep ? 1 : 0, "bullish_sweep", display = display.none)
+plot(bearishSweep ? 1 : 0, "bearish_sweep", display = display.none)
+plot(PDH,                  "PDH",           display = display.none)
+plot(PDL,                  "PDL",           display = display.none)
+plot(ASH,                  "ASH",           display = display.none)
+plot(ASL,                  "ASL",           display = display.none)
+plot(rVol,                 "rvol",          display = display.none)
+
+// ─── Visual ──────────────────────────────────────────────────────────────────
+if showLevels
+    if not na(PDH)
+        line.new(bar_index - 1, PDH, bar_index, PDH, color = color.new(color.orange, 40),
+                 width = 1, style = line.style_dashed)
+    if not na(PDL)
+        line.new(bar_index - 1, PDL, bar_index, PDL, color = color.new(color.orange, 40),
+                 width = 1, style = line.style_dashed)
+    if not na(ASH)
+        line.new(bar_index - 1, ASH, bar_index, ASH, color = color.new(color.blue, 40),
+                 width = 1, style = line.style_dotted)
+    if not na(ASL)
+        line.new(bar_index - 1, ASL, bar_index, ASL, color = color.new(color.blue, 40),
+                 width = 1, style = line.style_dotted)
+
+if showSweepLabels and barstate.isconfirmed
+    if bullishSweep
+        label.new(bar_index, low, "SWEEP " + sweepLevel + "\nRVol: " + str.tostring(rVol, "#.##"),
+                  color = color.green, textcolor = color.white,
+                  style = label.style_label_up, size = size.small)
+    if bearishSweep
+        label.new(bar_index, high, "SWEEP " + sweepLevel + "\nRVol: " + str.tostring(rVol, "#.##"),
+                  color = color.red, textcolor = color.white,
+                  style = label.style_label_down, size = size.small)
+
+plotshape(bullishSweep, "Bullish Sweep", shape.triangleup,   location.belowbar, color.green, size = size.small)
+plotshape(bearishSweep, "Bearish Sweep", shape.triangledown, location.abovebar, color.red,   size = size.small)

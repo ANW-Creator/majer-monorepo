@@ -1,0 +1,197 @@
+//@version=6
+// Nova-EA — Layer 3: CHoCH + FVG Detection
+// After a valid liquidity sweep, detects:
+//   1. Change of Character (CHoCH): displacement candle breaking contra-directional pivot
+//   2. Fair Value Gap (FVG): created by the CHoCH displacement move
+//   3. FVG Tap + Volume Engulfing Entry signal
+// Invalidation: body close through distal FVG boundary.
+
+indicator("Nova-EA: CHoCH + FVG", overlay = true, max_bars_back = 500)
+
+// ─── Inputs ──────────────────────────────────────────────────────────────────
+int   avgBodyLookback  = input.int(10,     "Avg Body Lookback (FVG size filter)", minval = 5)
+int   dispLookback     = input.int(5,      "Displacement candle lookback (largest check)", minval = 3)
+float marubozuMaxWick  = input.float(0.25, "Max wick % for Marubozu", minval = 0.05, step = 0.05)
+int   maxCandlesToEntry = input.int(15,    "Max candles to entry after FVG tap", minval = 5)
+bool  showFVG          = input.bool(true,  "Show FVG boxes")
+bool  showSignals      = input.bool(true,  "Show Entry Signals")
+
+// ─── Helpers ─────────────────────────────────────────────────────────────────
+f_candleBody(int idx) =>
+    math.abs(close[idx] - open[idx])
+
+f_candleRange(int idx) =>
+    high[idx] - low[idx]
+
+f_isMarubozu(int idx) =>
+    float range = f_candleRange(idx)
+    range > 0 and (range - f_candleBody(idx)) / range <= marubozuMaxWick
+
+// Average body size of last N candles (for FVG minimum size filter)
+float avgBodySize = ta.sma(math.abs(close - open), avgBodyLookback)
+
+// ─── CHoCH Detection ─────────────────────────────────────────────────────────
+// Bullish CHoCH: previous swing was bearish, now a candle breaks the last swing high
+//   with a Marubozu body and rising volume.
+// Bearish CHoCH: previous swing was bullish, now a candle breaks the last swing low.
+
+// Track recent swing pivots (simple: ta.pivothigh / pivotlow with small lookback)
+int pivotLB = 3
+float recentPH = ta.pivothigh(high, pivotLB, pivotLB)
+float recentPL = ta.pivotlow(low, pivotLB, pivotLB)
+
+var float lastPH = na
+var float lastPL = na
+if not na(recentPH)
+    lastPH := recentPH
+if not na(recentPL)
+    lastPL := recentPL
+
+// Bullish CHoCH: close breaks above last pivot high, Marubozu, volume rising
+bool bullCHoCH = not na(lastPH) and
+    close > lastPH and
+    f_isMarubozu(0) and
+    volume > volume[1]
+
+// Bearish CHoCH: close breaks below last pivot low, Marubozu, volume rising
+bool bearCHoCH = not na(lastPL) and
+    close < lastPL and
+    f_isMarubozu(0) and
+    volume > volume[1]
+
+// ─── FVG Detection (3-candle displacement) ───────────────────────────────────
+// Bullish FVG: low[0] > high[2]  (gap between candle -2 high and candle 0 low)
+// Bearish FVG: high[0] < low[2]
+
+// Displacement candle (candle[1]) must be meaningfully larger than the recent average body.
+// Comparing only to immediate neighbors is too rigid for Gold news events — a 1.5x avg threshold
+// is robust against short sequences where all candles are large.
+bool isLargestBody = f_candleBody(1) > avgBodySize * 1.5
+
+float fvgBullProximal = high[2]  // lower boundary of bullish FVG
+float fvgBullDistal   = low[0]   // upper boundary
+float fvgBearProximal = low[2]   // upper boundary of bearish FVG
+float fvgBearDistal   = high[0]  // lower boundary
+
+float fvgBullSize = fvgBullDistal - fvgBullProximal
+float fvgBearSize = fvgBearProximal - fvgBearDistal
+
+// FVG is valid only if gap > average body size and displacement was the largest candle
+bool validBullFVG = fvgBullSize > avgBodySize and isLargestBody
+bool validBearFVG = fvgBearSize > avgBodySize and isLargestBody
+
+bool newBullFVG = validBullFVG and bullCHoCH
+bool newBearFVG = validBearFVG and bearCHoCH
+
+// ─── FVG State Tracking ───────────────────────────────────────────────────────
+// Store most recently created FVG and track if it has been tapped.
+
+var float activeBullFVGProx = na
+var float activeBullFVGDist = na
+var bool  bullFVGTapped     = false
+var int   bullTapBarIndex   = na
+
+var float activeBearFVGProx = na
+var float activeBearFVGDist = na
+var bool  bearFVGTapped     = false
+var int   bearTapBarIndex   = na
+
+// Register new FVGs (replaces previous unresolved FVG)
+if newBullFVG
+    activeBullFVGProx := fvgBullProximal
+    activeBullFVGDist := fvgBullDistal
+    bullFVGTapped     := false
+    bullTapBarIndex   := na
+
+if newBearFVG
+    activeBearFVGProx := fvgBearProximal
+    activeBearFVGDist := fvgBearDistal
+    bearFVGTapped     := false
+    bearTapBarIndex   := na
+
+// Invalidation: body close through distal boundary
+bool bullFVGInvalidated = not na(activeBullFVGDist) and close < activeBullFVGProx
+bool bearFVGInvalidated = not na(activeBearFVGDist) and close > activeBearFVGProx
+
+if bullFVGInvalidated
+    activeBullFVGProx := na
+    activeBullFVGDist := na
+    bullFVGTapped     := false
+
+if bearFVGInvalidated
+    activeBearFVGProx := na
+    activeBearFVGDist := na
+    bearFVGTapped     := false
+
+// Tap detection: price enters FVG zone
+bool bullTap = not na(activeBullFVGProx) and not bullFVGTapped and
+    low <= activeBullFVGDist and high >= activeBullFVGProx
+
+bool bearTap = not na(activeBearFVGProx) and not bearFVGTapped and
+    high >= activeBearFVGDist and low <= activeBearFVGProx
+
+if bullTap
+    bullFVGTapped   := true
+    bullTapBarIndex := bar_index
+
+if bearTap
+    bearFVGTapped   := true
+    bearTapBarIndex := bar_index
+
+// Timeout: too many candles since tap → invalidate
+if bullFVGTapped and not na(bullTapBarIndex) and (bar_index - bullTapBarIndex) > maxCandlesToEntry
+    activeBullFVGProx := na
+    activeBullFVGDist := na
+    bullFVGTapped     := false
+
+if bearFVGTapped and not na(bearTapBarIndex) and (bar_index - bearTapBarIndex) > maxCandlesToEntry
+    activeBearFVGProx := na
+    activeBearFVGDist := na
+    bearFVGTapped     := false
+
+// ─── Volume Engulfing Entry Signal ───────────────────────────────────────────
+// Bullish Engulfing: close > high[1] AND open < close[1], volume rising, inside/touching FVG
+bool bullEngulfing = bullFVGTapped and
+    close > high[1] and open < close[1] and
+    volume > volume[1] and
+    close >= activeBullFVGProx
+
+// Bearish Engulfing: close < low[1] AND open > close[1], volume rising, inside/touching FVG
+bool bearEngulfing = bearFVGTapped and
+    close < low[1] and open > close[1] and
+    volume > volume[1] and
+    close <= activeBearFVGProx
+
+// ─── Outputs ─────────────────────────────────────────────────────────────────
+plot(bullEngulfing ? 1 : 0, "bull_entry_signal", display = display.none)
+plot(bearEngulfing ? 1 : 0, "bear_entry_signal", display = display.none)
+plot(bullCHoCH    ? 1 : 0, "bull_choch",         display = display.none)
+plot(bearCHoCH    ? 1 : 0, "bear_choch",         display = display.none)
+plot(activeBullFVGProx,    "bull_fvg_prox",       display = display.none)
+plot(activeBullFVGDist,    "bull_fvg_dist",       display = display.none)
+plot(activeBearFVGProx,    "bear_fvg_prox",       display = display.none)
+plot(activeBearFVGDist,    "bear_fvg_dist",       display = display.none)
+
+// ─── Visual ──────────────────────────────────────────────────────────────────
+if showFVG
+    if newBullFVG
+        box.new(bar_index - 2, fvgBullDistal, bar_index + 15, fvgBullProximal,
+                border_color = color.new(color.green, 50),
+                bgcolor = color.new(color.green, 85))
+    if newBearFVG
+        box.new(bar_index - 2, fvgBearProximal, bar_index + 15, fvgBearDistal,
+                border_color = color.new(color.red, 50),
+                bgcolor = color.new(color.red, 85))
+
+if showSignals and barstate.isconfirmed
+    if bullEngulfing
+        label.new(bar_index, low, "LONG ENTRY\nFVG Engulf",
+                  color = color.green, textcolor = color.white,
+                  style = label.style_label_up, size = size.normal)
+    if bearEngulfing
+        label.new(bar_index, high, "SHORT ENTRY\nFVG Engulf",
+                  color = color.red, textcolor = color.white,
+                  style = label.style_label_down, size = size.normal)
+
+plotshape(bullCHoCH, "Bull CHoCH", shape.circle, location.belowbar, color.lime,  size = size.tiny)
+plotshape(bearCHoCH, "Bear CHoCH", shape.circle, location.abovebar, color.fuchsia, size = size.tiny)

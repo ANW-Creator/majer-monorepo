@@ -1,0 +1,41 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+METHOD:PUBLISH
+PRODID:-//Calendarlink.com//EN
+BEGIN:VEVENT
+DTSTART:20260512T170000Z
+DTEND:20260512T180000Z
+DTSTAMP:20250916T224548Z
+SUMMARY:Die gesichtslose YouTube Methode (Live Workshop)
+DESCRIPTION:\nSpeichere dir diesen Termin jetzt in deinen Kalender. Dami
+ t du ihn nicht verpasst.\n\n\nIn diesem Live-Workshop zeigen
+  Lisa & Nell dir, wie du mit gesichtslosen YouTube-Channel s
+ tarten kannst. Ohne dich selbst zu zeigen. Als Teilnehmer er
+ hältst du Zugang zu ihrem geheimen Nischen-Dossier: Die 3 p
+ rofitabelsten YouTube-Nischen, die sie selbst nutzen, um sec
+ hsstellig zu verdienen.\n\n👉 Verpasse das nicht, diese In
+ fos werden nur einmal geteilt\n
+X-ALT-DESC;FMTTYPE=text/html:<p><strong>Speichere dir diesen Termin jetzt 
+ in deinen Kalender. Damit du ihn nicht verpas
+ st.</strong></p><p><br />In diesem Live-Works
+ hop zeigen Lisa &amp\; Nell dir, wie du mit g
+ esichtslosen YouTube-Channel starten kannst. 
+ Ohne dich selbst zu zeigen. Als Teilnehmer er
+ hältst du Zugang zu ihrem <strong>geheimen N
+ ischen-Dossier: Die 3 profitabelsten YouTube-
+ Nischen</strong>, die sie selbst nutzen, um s
+ echsstellig zu verdienen.</p><p>👉 Verpasse
+  das nicht, diese Infos werden nur einmal get
+ eilt</p>
+UID:UWDKk
+STATUS:CONFIRMED
+SEQUENCE:34
+LAST-MODIFIED:20260505T174118Z
+LOCATION:
+BEGIN:VALARM
+TRIGGER:-PT30M
+ACTION:DISPLAY
+DESCRIPTION:Reminder
+END:VALARM
+END:VEVENT
+END:VCALENDAR

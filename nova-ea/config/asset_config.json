@@ -1,0 +1,70 @@
+{
+  "default_params": {
+    "bias_tf_htf_minutes": 240,
+    "bias_tf_itf_minutes": 60,
+    "bias_tf_ltf_minutes": 15,
+    "min_lot": 0.01,
+    "max_lot_learning": 0.10,
+    "atr_period": 14,
+    "atr_sl_multiplier": 0.5,
+    "rvol_sweep_threshold": 1.5,
+    "rvol_lookback_candles": 10,
+    "sweep_wick_min_pct": 0.30,
+    "marubozu_max_wick_pct": 0.25,
+    "max_candles_to_entry": 15,
+    "session": "both"
+  },
+  "assets": {
+    "XAUUSD": {
+      "entry_tf_minutes": 5,
+      "pip_value": 1.0,
+      "pip_size": 0.01,
+      "max_spread_pips": 5.0,
+      "max_slippage_pips": 30.0,
+      "fvg_min_size_pips": 0.5,
+      "phase": 1,
+      "active": true
+    },
+    "EURUSD": {
+      "entry_tf_minutes": 1,
+      "pip_value": 10.0,
+      "pip_size": 0.0001,
+      "max_spread_pips": 1.5,
+      "max_slippage_pips": 5.0,
+      "fvg_min_size_pips": 0.3,
+      "phase": 2,
+      "active": false
+    },
+    "GBPUSD": {
+      "entry_tf_minutes": 1,
+      "pip_value": 10.0,
+      "pip_size": 0.0001,
+      "max_spread_pips": 2.0,
+      "max_slippage_pips": 7.0,
+      "fvg_min_size_pips": 0.3,
+      "phase": 2,
+      "active": false
+    },
+    "BTCUSD": {
+      "entry_tf_minutes": 5,
+      "pip_value": 1.0,
+      "pip_size": 1.0,
+      "max_lot_learning": 0.05,
+      "max_spread_pips": 50.0,
+      "max_slippage_pips": 100.0,
+      "fvg_min_size_pips": 20.0,
+      "phase": 5,
+      "active": false
+    }
+  },
+  "killzones": {
+    "london_open_berlin": {"hour": 9, "minute": 0},
+    "london_close_berlin": {"hour": 11, "minute": 30},
+    "ny_open_ny_time": {"hour": 9, "minute": 30},
+    "ny_close_ny_time": {"hour": 11, "minute": 30}
+  },
+  "sessions": {
+    "asia_start_utc": {"hour": 0, "minute": 0},
+    "asia_end_utc": {"hour": 6, "minute": 0}
+  }
+}

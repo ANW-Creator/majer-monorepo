@@ -1,0 +1,179 @@
+{
+  "_comment": "Pocketbase Collection: dsgvo_logs — DSGVO-konformes Bearbeitungslog",
+  "_version": "1.0.0",
+  "_created": "2026-05-09",
+  "_import_instructions": [
+    "Option A (Admin UI): PB Admin → Settings → Import Collections → Diese Datei hochladen",
+    "Option B (API): curl -X POST 'http://127.0.0.1:8090/api/collections' \\",
+    "  -H 'Authorization: Bearer [ADMIN_TOKEN]' \\",
+    "  -H 'Content-Type: application/json' \\",
+    "  -d @1778371200_create_dsgvo_logs.json",
+    "",
+    "SICHERHEIT: PB Admin ist nur via 127.0.0.1:8090 erreichbar (nie extern).",
+    "ADMIN_TOKEN: via POST /api/admins/auth-with-password erhalten.",
+    "deleteRule ist null — Logs dürfen NIEMALS gelöscht werden (Art. 5 Abs. 2 DSGVO)."
+  ],
+  "name": "dsgvo_logs",
+  "type": "base",
+  "schema": [
+    {
+      "name": "referenz_id",
+      "type": "text",
+      "required": true,
+      "unique": true,
+      "options": {
+        "min": 16,
+        "max": 32,
+        "pattern": "^DSGVO-[0-9]{4}-[0-9]{6}$"
+      }
+    },
+    {
+      "name": "anfrage_art",
+      "type": "select",
+      "required": true,
+      "options": {
+        "maxSelect": 1,
+        "values": [
+          "ART_15_AUSKUNFT",
+          "ART_16_BERICHTIGUNG",
+          "ART_17_LOESCHUNG",
+          "ART_18_EINSCHRAENKUNG",
+          "ART_20_PORTABILITAET",
+          "ART_21_WIDERSPRUCH_WERBUNG",
+          "ART_21_WIDERSPRUCH_ALLGEMEIN",
+          "ART_22_AUTOMATISIERT"
+        ]
+      }
+    },
+    {
+      "name": "eingang_timestamp",
+      "type": "date",
+      "required": true
+    },
+    {
+      "name": "frist_timestamp",
+      "type": "date",
+      "required": true
+    },
+    {
+      "name": "abschluss_timestamp",
+      "type": "date",
+      "required": false
+    },
+    {
+      "name": "status",
+      "type": "select",
+      "required": true,
+      "options": {
+        "maxSelect": 1,
+        "values": [
+          "EINGEGANGEN",
+          "IN_BEARBEITUNG",
+          "IDENTITAET_AUSSTEHEND",
+          "VERLAENGERUNG_BEGRUENDET",
+          "ABGESCHLOSSEN_BEARBEITET",
+          "ABGESCHLOSSEN_TEILWEISE",
+          "ABGESCHLOSSEN_ABGELEHNT"
+        ]
+      }
+    },
+    {
+      "name": "person_id_hash",
+      "type": "text",
+      "required": true,
+      "options": {
+        "min": 64,
+        "max": 64,
+        "pattern": "^[a-f0-9]{64}$"
+      }
+    },
+    {
+      "name": "identitaet_verifiziert",
+      "type": "bool",
+      "required": true
+    },
+    {
+      "name": "identitaet_methode",
+      "type": "select",
+      "required": false,
+      "options": {
+        "maxSelect": 1,
+        "values": [
+          "POCKETBASE_SESSION",
+          "REGISTRIERTE_EMAIL",
+          "SCHRIFTLICH_AUSWEIS",
+          "NICHT_VERIFIZIERT"
+        ]
+      }
+    },
+    {
+      "name": "verlaengerung_genutzt",
+      "type": "bool",
+      "required": true
+    },
+    {
+      "name": "verlaengerung_begruendung_art",
+      "type": "select",
+      "required": false,
+      "options": {
+        "maxSelect": 1,
+        "values": [
+          "KOMPLEXITAET",
+          "HOHE_ANFRAGENZAHL"
+        ]
+      }
+    },
+    {
+      "name": "ergebnis_art",
+      "type": "select",
+      "required": false,
+      "options": {
+        "maxSelect": 1,
+        "values": [
+          "VOLLSTAENDIG_BEARBEITET",
+          "TEILWEISE_BEARBEITET",
+          "ABGELEHNT_AUSNAHMETATBESTAND",
+          "ABGELEHNT_KEINE_RECHTSGRUNDLAGE",
+          "ABGELEHNT_IDENTITAET",
+          "ABGELEHNT_EXZESSIV"
+        ]
+      }
+    },
+    {
+      "name": "ausnahmetatbestand_art_referenz",
+      "type": "text",
+      "required": false,
+      "options": {
+        "min": null,
+        "max": 200
+      }
+    },
+    {
+      "name": "dritte_informiert",
+      "type": "bool",
+      "required": false
+    },
+    {
+      "name": "bearbeiter_relation",
+      "type": "relation",
+      "required": false,
+      "options": {
+        "collectionId": "_pb_users_auth_",
+        "cascadeDelete": false,
+        "maxSelect": 1,
+        "displayFields": []
+      }
+    }
+  ],
+  "indexes": [
+    "CREATE UNIQUE INDEX idx_dsgvo_referenz ON dsgvo_logs (referenz_id)",
+    "CREATE INDEX idx_dsgvo_person_hash ON dsgvo_logs (person_id_hash)",
+    "CREATE INDEX idx_dsgvo_status ON dsgvo_logs (status)",
+    "CREATE INDEX idx_dsgvo_frist ON dsgvo_logs (frist_timestamp)"
+  ],
+  "listRule": "@request.auth.id != '' && @request.auth.verified = true",
+  "viewRule": "@request.auth.id != '' && @request.auth.verified = true",
+  "createRule": "@request.auth.id != '' && @request.auth.verified = true",
+  "updateRule": "@request.auth.id != '' && @request.auth.verified = true",
+  "deleteRule": null
+}

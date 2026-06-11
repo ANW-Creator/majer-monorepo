@@ -1,0 +1,84 @@
+{
+  "_meta": {
+    "name": "Nova-EA Telegram Alerts",
+    "description": "Polls DB every 60s for new trades and system events, sends Telegram notifications.",
+    "version": "1.0"
+  },
+  "nodes": [
+    {
+      "id": "trigger",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "name": "Every 60 Seconds",
+      "parameters": {"rule": {"interval": [{"field": "seconds", "secondsInterval": 60}]}}
+    },
+    {
+      "id": "get_new_events",
+      "type": "n8n-nodes-base.postgres",
+      "name": "Get New System Events",
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "SELECT id, event_type, severity, asset, message FROM system_events WHERE occurred_at > NOW() - INTERVAL '90 seconds' AND severity IN ('WARN','ERROR','CRITICAL') ORDER BY occurred_at ASC LIMIT 20"
+      }
+    },
+    {
+      "id": "get_daily_summary",
+      "type": "n8n-nodes-base.postgres",
+      "name": "Get Daily Stats",
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "SELECT trades_closed, win_count, loss_count, daily_pnl, daily_dd_pct, kill_switch_triggered FROM performance_daily WHERE date = CURRENT_DATE"
+      }
+    },
+    {
+      "id": "events_exist",
+      "type": "n8n-nodes-base.if",
+      "name": "Any Critical Events?",
+      "parameters": {
+        "conditions": {"number": [{"value1": "={{$items().length}}", "operation": "larger", "value2": 0}]}
+      }
+    },
+    {
+      "id": "send_event_alert",
+      "type": "n8n-nodes-base.telegram",
+      "name": "Send Event Alert",
+      "parameters": {
+        "chatId": "={{$env.TELEGRAM_CHAT_ID}}",
+        "text": "={{$items().map(i => `${i.json.severity === 'CRITICAL' ? '🛑' : i.json.severity === 'ERROR' ? '🚨' : '⚠️'} [${i.json.event_type}]\\n${i.json.message}`).join('\\n\\n')}}"
+      }
+    },
+    {
+      "id": "is_end_of_day",
+      "type": "n8n-nodes-base.if",
+      "name": "End of Day Report (17:30 CET)?",
+      "parameters": {
+        "conditions": {
+          "number": [{"value1": "={{new Date().getHours()}}", "operation": "equals", "value2": 17}],
+          "string": [{"value1": "={{new Date().getMinutes().toString()}}", "operation": "startsWith", "value2": "3"}]
+        }
+      }
+    },
+    {
+      "id": "send_eod_report",
+      "type": "n8n-nodes-base.telegram",
+      "name": "Send EOD Report",
+      "parameters": {
+        "chatId": "={{$env.TELEGRAM_CHAT_ID}}",
+        "text": "📊 Nova-EA Daily Report\nTrades: {{$json.trades_closed}}\nWins: {{$json.win_count}} | Losses: {{$json.loss_count}}\nP&L: {{$json.daily_pnl > 0 ? '+' : ''}}{{$json.daily_pnl?.toFixed(2)}}€\nDD: {{$json.daily_dd_pct?.toFixed(2)}}%\nKill Switch: {{$json.kill_switch_triggered ? '🛑 YES' : '✅ No'}}"
+      }
+    }
+  ],
+  "connections": {
+    "Every 60 Seconds":   {"main": [[{"node": "Get New System Events", "type": "main", "index": 0}]]},
+    "Get New System Events": {"main": [[{"node": "Any Critical Events?", "type": "main", "index": 0}]]},
+    "Any Critical Events?": {
+      "main": [
+        [{"node": "Send Event Alert", "type": "main", "index": 0}],
+        [{"node": "Get Daily Stats",  "type": "main", "index": 0}]
+      ]
+    },
+    "Get Daily Stats":    {"main": [[{"node": "End of Day Report (17:30 CET)?", "type": "main", "index": 0}]]},
+    "End of Day Report (17:30 CET)?": {
+      "main": [[{"node": "Send EOD Report", "type": "main", "index": 0}], []]
+    }
+  }
+}

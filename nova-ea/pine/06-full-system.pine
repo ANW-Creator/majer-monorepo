@@ -1,0 +1,280 @@
+//@version=6
+// Nova-EA — Full Signal System (Production)
+// Combines all layers: Bias → Liquidity Sweep → CHoCH → FVG Engulfing
+// Fires a TradingView Alert with structured JSON when all conditions align.
+// Alert is only fired on barstate.isconfirmed (no repainting).
+// Phase 1: Rule-based only. Phase 2: NeuraLib gate added separately.
+
+indicator("Nova-EA: Full System", overlay = true, max_bars_back = 600, calc_bars_count = 600)
+
+// ─── Inputs ──────────────────────────────────────────────────────────────────
+string symbol       = input.string("XAUUSD", "Asset")
+int    atrPeriod    = input.int(14,   "ATR Period")
+int    swingLB      = input.int(10,   "Swing Lookback")
+int    rvolLB       = input.int(10,   "RVol Lookback Candles")
+float  rvolMinMult  = input.float(1.5,"RVol Min Multiplier", minval = 1.0, step = 0.1)
+float  wickMin      = input.float(0.30,"Min Wick % (Sweep)", minval = 0.1, step = 0.05)
+int    bodyLB       = input.int(10,   "Avg Body Lookback (FVG)")
+float  maruzMax     = input.float(0.25,"Marubozu Max Wick %", minval = 0.05)
+int    maxEntryBars = input.int(15,   "Max Candles to Entry")
+float  atrSlMult    = input.float(0.5, "ATR SL Multiplier",  minval = 0.1, step = 0.1)
+float  rrTp2        = input.float(2.5, "TP2 RR Ratio",        minval = 1.5, step = 0.1)
+float  cotBias      = input.float(1.0, "COT Bias Factor (manual override)", minval = 0.0, maxval = 2.0, step = 0.5)
+bool   showAll      = input.bool(true,  "Show All Visual Elements")
+
+// ─── ATR ─────────────────────────────────────────────────────────────────────
+float atr = ta.atr(atrPeriod)
+
+// ─── LAYER 1: Bias ────────────────────────────────────────────────────────────
+// Inlined from 01-bias-detection.pine for production use.
+
+f_tfBias(float swHi, float swLo, float c) =>
+    na(swHi) or na(swLo) ? 0 : c > swHi ? 1 : c < swLo ? -1 : 0
+
+f_swingHi(int lb) => ta.pivothigh(high, lb, lb)
+f_swingLo(int lb) => ta.pivotlow(low,  lb, lb)
+
+var float swHi = na
+var float swLo = na
+float ph = f_swingHi(swingLB)
+float pl = f_swingLo(swingLB)
+if not na(ph) then swHi := ph
+if not na(pl) then swLo := pl
+
+[htfH, htfL, htfC] = request.security(syminfo.tickerid, "240",
+    [swHi, swLo, close], barmerge.gaps_off, barmerge.lookahead_off)
+[itfH, itfL, itfC] = request.security(syminfo.tickerid, "60",
+    [swHi, swLo, close], barmerge.gaps_off, barmerge.lookahead_off)
+[ltfH, ltfL, ltfC] = request.security(syminfo.tickerid, "15",
+    [swHi, swLo, close], barmerge.gaps_off, barmerge.lookahead_off)
+
+int b4h  = f_tfBias(htfH, htfL, htfC)
+int b1h  = f_tfBias(itfH, itfL, itfC)
+int b15  = f_tfBias(ltfH, ltfL, ltfC)
+int bSum = b4h + b1h + b15
+
+bool longBias  = bSum >= 2
+bool shortBias = bSum <= -2
+
+float eq4h = na(htfH) or na(htfL) ? na : (htfH + htfL) / 2.0
+bool longAllowed  = longBias  and not na(eq4h) and close < eq4h
+bool shortAllowed = shortBias and not na(eq4h) and close > eq4h
+
+// ─── LAYER 2: Liquidity Sweep ─────────────────────────────────────────────────
+bool isAsia = hour(time, "UTC") >= 0 and hour(time, "UTC") < 6
+
+var float asiHi = na
+var float asiLo = na
+var float lastASH = na
+var float lastASL = na
+var bool  asiaActive = false
+
+bool asStart = isAsia and not asiaActive
+bool asEnd   = not isAsia and asiaActive
+
+if asStart
+    asiHi := high
+    asiLo := low
+    asiaActive := true
+if isAsia
+    asiHi := math.max(asiHi, high)
+    asiLo := math.min(asiLo, low)
+if asEnd
+    lastASH := asiHi
+    lastASL := asiLo
+    asiaActive := false
+
+[pdH, pdL] = request.security(syminfo.tickerid, "D",
+    [high[1], low[1]], barmerge.gaps_off, barmerge.lookahead_off)
+
+float avgVol   = ta.sma(volume, rvolLB)
+float rvol     = avgVol > 0 ? volume / avgVol : 1.0
+bool  hiRVol   = rvol >= rvolMinMult
+
+float cRange   = high - low
+bool  wickOk   = cRange > 0 and
+    (math.max(high - close, high - open) / cRange >= wickMin or
+     math.max(close - low,  open  - low) / cRange >= wickMin)
+
+bool sweptPDL = low  < pdL    and close > pdL    and hiRVol and wickOk
+bool sweptPDH = high > pdH    and close < pdH    and hiRVol and wickOk
+bool sweptASL = not na(lastASL) and low  < lastASL and close > lastASL and hiRVol and wickOk
+bool sweptASH = not na(lastASH) and high > lastASH and close < lastASH and hiRVol and wickOk
+
+bool bullSweep = sweptPDL or sweptASL
+bool bearSweep = sweptPDH or sweptASH
+
+string sweepLvl      = sweptPDL ? "PDL" : sweptASL ? "ASL" : sweptPDH ? "PDH" : sweptASH ? "ASH" : ""
+float  sweepLvlPrice = sweptPDL ? pdL  : sweptASL ? lastASL : sweptPDH ? pdH  : sweptASH ? lastASH : na
+
+// ─── LAYER 3: CHoCH + FVG ────────────────────────────────────────────────────
+int    pivLB = 3
+float  rph   = ta.pivothigh(high, pivLB, pivLB)
+float  rpl   = ta.pivotlow(low,  pivLB, pivLB)
+
+var float lph = na
+var float lpl = na
+if not na(rph) then lph := rph
+if not na(rpl) then lpl := rpl
+
+bool isMaruz(int i) =>
+    float r = high[i] - low[i]
+    r > 0 and (r - math.abs(close[i] - open[i])) / r <= maruzMax
+
+float avgBody = ta.sma(math.abs(close - open), bodyLB)
+
+bool bullCHoCH = not na(lph) and close > lph and isMaruz(0) and volume > volume[1]
+bool bearCHoCH = not na(lpl) and close < lpl and isMaruz(0) and volume > volume[1]
+
+bool bigDisp = math.abs(close[1] - open[1]) > avgBody * 1.5
+
+float bullFVGProx = high[2]
+float bullFVGDist = low[0]
+float bearFVGProx = low[2]
+float bearFVGDist = high[0]
+
+bool validBullFVG = (bullFVGDist - bullFVGProx) > avgBody and bigDisp
+bool validBearFVG = (bearFVGProx - bearFVGDist) > avgBody and bigDisp
+
+bool newBullFVG = validBullFVG and bullCHoCH
+bool newBearFVG = validBearFVG and bearCHoCH
+
+var float abProx = na   // active bull FVG proximal
+var float abDist = na   // active bull FVG distal
+var bool  bTapped = false
+var int   bTapBar = na
+
+var float aBProx = na   // active bear FVG proximal
+var float aBDist = na   // active bear FVG distal
+var bool  brTapped = false
+var int   brTapBar = na
+
+var string activeSweepLvl      = ""
+var float  activeSweepLvlPrice = na
+
+if newBullFVG
+    abProx              := bullFVGProx
+    abDist              := bullFVGDist
+    bTapped             := false
+    bTapBar             := na
+    activeSweepLvl      := sweepLvl
+    activeSweepLvlPrice := sweepLvlPrice
+
+if newBearFVG
+    aBProx              := bearFVGProx
+    aBDist              := bearFVGDist
+    brTapped            := false
+    brTapBar            := na
+    activeSweepLvl      := sweepLvl
+    activeSweepLvlPrice := sweepLvlPrice
+
+if not na(abDist) and close < abProx
+    abProx := na
+    abDist := na
+    bTapped := false
+
+if not na(aBDist) and close > aBProx
+    aBProx := na
+    aBDist := na
+    brTapped := false
+
+if not na(abProx) and not bTapped and low <= abDist and high >= abProx
+    bTapped := true
+    bTapBar := bar_index
+
+if not na(aBProx) and not brTapped and high >= aBDist and low <= aBProx
+    brTapped := true
+    brTapBar := bar_index
+
+if bTapped  and not na(bTapBar)  and (bar_index - bTapBar)  > maxEntryBars
+    abProx := na; abDist := na; bTapped := false
+if brTapped and not na(brTapBar) and (bar_index - brTapBar) > maxEntryBars
+    aBProx := na; aBDist := na; brTapped := false
+
+bool bullEngulf = bTapped  and close > high[1] and open < close[1] and volume > volume[1] and close >= abProx
+bool bearEngulf = brTapped and close < low[1]  and open > close[1] and volume > volume[1] and close <= aBProx
+
+// ─── Final Entry Gate ─────────────────────────────────────────────────────────
+bool longEntry  = longAllowed  and bullSweep and bullEngulf and barstate.isconfirmed
+bool shortEntry = shortAllowed and bearSweep and bearEngulf and barstate.isconfirmed
+
+// ─── SL / TP Calculation ─────────────────────────────────────────────────────
+// SL: behind the structural sweep with ATR buffer
+// TP1: opposite liquidity level (computed as fixed pips beyond ATR target for simplicity)
+// TP2: fixed 2.5 RR from entry
+
+float longSL  = longEntry  ? (sweptASL ? lastASL : pdL) - (atrSlMult * atr) : na
+float shortSL = shortEntry ? (sweptASH ? lastASH : pdH) + (atrSlMult * atr) : na
+
+float longTP1  = longEntry  and not na(lastASH) ? lastASH : na  // opposite liquidity
+float longTP2  = longEntry  and not na(longSL)  ? close + rrTp2 * (close - longSL) : na
+float shortTP1 = shortEntry and not na(lastASL) ? lastASL : na
+float shortTP2 = shortEntry and not na(shortSL) ? close - rrTp2 * (shortSL - close) : na
+
+// ─── Alert Message (structured JSON) ─────────────────────────────────────────
+// NaN guard: only fire if all critical price levels are defined
+if longEntry and not na(longSL) and not na(longTP1) and not na(longTP2) and not na(activeSweepLvlPrice)
+    string msg = '{"asset":"' + symbol + '",' +
+                 '"direction":"long",' +
+                 '"entry_price":' + str.tostring(close, "#.#####") + ',' +
+                 '"sl_price":'    + str.tostring(longSL,  "#.#####") + ',' +
+                 '"tp1_price":'   + str.tostring(longTP1, "#.#####") + ',' +
+                 '"tp2_price":'   + str.tostring(longTP2, "#.#####") + ',' +
+                 '"sweep_level":"' + activeSweepLvl + '",' +
+                 '"sweep_level_price":' + str.tostring(activeSweepLvlPrice, "#.#####") + ',' +
+                 '"setup_quality":"A",' +
+                 '"killzone":"auto",' +
+                 '"entry_tf":"' + (timeframe.period == "5" ? "5m" : "1m") + '",' +
+                 '"cot_bias":' + str.tostring(cotBias) + ',' +
+                 '"bias_4h":' + str.tostring(b4h) + ',' +
+                 '"bias_1h":' + str.tostring(b1h) + ',' +
+                 '"bias_15m":' + str.tostring(b15) + ',' +
+                 '"rvol":' + str.tostring(rvol, "#.##") + ',' +
+                 '"atr":' + str.tostring(atr, "#.#####") + ',' +
+                 '"timestamp":"{{timenow}}"}'
+    alert(msg, alert.freq_once_per_bar_close)
+
+if shortEntry and not na(shortSL) and not na(shortTP1) and not na(shortTP2) and not na(activeSweepLvlPrice)
+    string msg = '{"asset":"' + symbol + '",' +
+                 '"direction":"short",' +
+                 '"entry_price":' + str.tostring(close, "#.#####") + ',' +
+                 '"sl_price":'    + str.tostring(shortSL,  "#.#####") + ',' +
+                 '"tp1_price":'   + str.tostring(shortTP1, "#.#####") + ',' +
+                 '"tp2_price":'   + str.tostring(shortTP2, "#.#####") + ',' +
+                 '"sweep_level":"' + activeSweepLvl + '",' +
+                 '"sweep_level_price":' + str.tostring(activeSweepLvlPrice, "#.#####") + ',' +
+                 '"setup_quality":"A",' +
+                 '"killzone":"auto",' +
+                 '"entry_tf":"' + (timeframe.period == "5" ? "5m" : "1m") + '",' +
+                 '"cot_bias":' + str.tostring(cotBias) + ',' +
+                 '"bias_4h":' + str.tostring(b4h) + ',' +
+                 '"bias_1h":' + str.tostring(b1h) + ',' +
+                 '"bias_15m":' + str.tostring(b15) + ',' +
+                 '"rvol":' + str.tostring(rvol, "#.##") + ',' +
+                 '"atr":' + str.tostring(atr, "#.#####") + ',' +
+                 '"timestamp":"{{timenow}}"}'
+    alert(msg, alert.freq_once_per_bar_close)
+
+// ─── Visual ──────────────────────────────────────────────────────────────────
+if showAll
+    bgcolor(longAllowed  ? color.new(color.green, 92) :
+            shortAllowed ? color.new(color.red,   92) : na)
+
+    if longEntry
+        label.new(bar_index, low, "LONG\n" + str.tostring(close, "#.##"),
+                  color = color.green, textcolor = color.white,
+                  style = label.style_label_up, size = size.normal)
+        line.new(bar_index, longSL,  bar_index + 20, longSL,  color = color.red,   width = 1, style = line.style_dashed)
+        line.new(bar_index, longTP1, bar_index + 20, longTP1, color = color.green, width = 1, style = line.style_dashed)
+        line.new(bar_index, longTP2, bar_index + 20, longTP2, color = color.lime,  width = 1, style = line.style_dotted)
+
+    if shortEntry
+        label.new(bar_index, high, "SHORT\n" + str.tostring(close, "#.##"),
+                  color = color.red, textcolor = color.white,
+                  style = label.style_label_down, size = size.normal)
+        line.new(bar_index, shortSL,  bar_index + 20, shortSL,  color = color.red,   width = 1, style = line.style_dashed)
+        line.new(bar_index, shortTP1, bar_index + 20, shortTP1, color = color.green, width = 1, style = line.style_dashed)
+        line.new(bar_index, shortTP2, bar_index + 20, shortTP2, color = color.lime,  width = 1, style = line.style_dotted)
+
+plotshape(longEntry,  "Long Entry",  shape.arrowup,   location.belowbar, color.green, size = size.large)
+plotshape(shortEntry, "Short Entry", shape.arrowdown,  location.abovebar, color.red,   size = size.large)

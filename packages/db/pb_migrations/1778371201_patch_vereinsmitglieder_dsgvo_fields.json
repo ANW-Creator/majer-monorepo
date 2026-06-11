@@ -1,0 +1,65 @@
+{
+  "_comment": "Pocketbase Migration: vereinsmitglieder — DSGVO-Felder hinzufügen",
+  "_version": "1.0.0",
+  "_created": "2026-05-09",
+  "_migration_type": "PATCH_COLLECTION",
+  "_target_collection": "vereinsmitglieder",
+  "_import_instructions": [
+    "Diese Migration fügt zwei Felder zur Collection 'vereinsmitglieder' hinzu.",
+    "",
+    "Option A (Admin UI):",
+    "  1. PB Admin → Collections → vereinsmitglieder → Edit",
+    "  2. Add Field → 'marketing_opt_out' (Bool, Default: false)",
+    "  3. Add Field → 'is_deleted' (Bool, Default: false)",
+    "  4. Save",
+    "",
+    "Option B (API — nach Erstellung von vereinsmitglieder):",
+    "  1. Admin-JWT holen:",
+    "     curl -s -X POST 'http://127.0.0.1:8090/api/admins/auth-with-password'",
+    "          -H 'Content-Type: application/json'",
+    "          -d '{\"identity\":\"ADMIN_EMAIL\",\"password\":\"ADMIN_PASSWORD\"}'",
+    "     → Gibt {token: '...'} zurück",
+    "",
+    "  2. Collection-ID holen:",
+    "     curl -s 'http://127.0.0.1:8090/api/collections/vereinsmitglieder'",
+    "          -H 'Authorization: ADMIN_JWT'",
+    "     → Gibt {id: 'COLLECTION_ID', ...} zurück",
+    "",
+    "  3. Schema patchen:",
+    "     curl -X PATCH 'http://127.0.0.1:8090/api/collections/COLLECTION_ID'",
+    "          -H 'Authorization: ADMIN_JWT'",
+    "          -H 'Content-Type: application/json'",
+    "          -d '{\"schema\": [... bestehende Felder ..., NEUE_FELDER_UNTEN]}'",
+    "",
+    "  ACHTUNG: PATCH mit schema überschreibt NUR die Schema-Felder. Bestehende Daten bleiben.",
+    "  Das vollständige aktuelle Schema muss übergeben werden (GET → modifizieren → PATCH).",
+    "",
+    "SICHERHEIT: PB Admin ist nur via 127.0.0.1:8090 erreichbar (nie extern)."
+  ],
+  "new_fields": [
+    {
+      "name": "marketing_opt_out",
+      "type": "bool",
+      "required": false,
+      "options": {
+        "default": false
+      },
+      "note": "Art. 21 Abs. 2 DSGVO — Widerspruch gegen Direktwerbung. Wird vom dsgvo-main-router n8n-Workflow gesetzt. TRUE = kein Marketing mehr. DARF NICHT vom Mitglied selbst über die öffentliche API auf false gesetzt werden (createRule + updateRule absichern)."
+    },
+    {
+      "name": "is_deleted",
+      "type": "bool",
+      "required": false,
+      "options": {
+        "default": false
+      },
+      "note": "Art. 17 DSGVO — Soft Delete. TRUE = Person hat Löschanfrage gestellt, Stammdaten sind logisch gelöscht. Physische Löschung erst nach Ablauf aller Aufbewahrungsfristen (§ 257 HGB: 10 Jahre für Beitragsdaten). Records mit is_deleted=true müssen aus allen öffentlichen API-Responses gefiltert werden: listRule += ' && is_deleted = false'."
+    }
+  ],
+  "required_rule_updates": {
+    "note": "Nach Hinzufügen der Felder müssen die Collection-Rules aktualisiert werden.",
+    "listRule_addition": "&& is_deleted = false",
+    "viewRule_addition": "&& is_deleted = false",
+    "marketing_opt_out_write_protection": "marketing_opt_out darf nur via Admin-Token oder n8n-Service-Account gesetzt werden, nicht über die normale User-API. Sicherstellen via updateRule-Restriktion oder separaten API-Endpunkt."
+  }
+}

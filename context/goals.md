@@ -1,22 +1,62 @@
 # Goals
 
-> Update this file at the start of each quarter.
-> **Aktuelles Quartal: Q2 2026 (April – Juni 2026)**
+> **Aktuelles Quartal: Q2–Q3 2026 (Mai – August)**
+> Letztes Update: 2026-05-29
 
-## Meilensteine bis Juli 2026
+---
+
+## 90-Tage-Ziele (bis 27. August 2026 — Ausbildungsstart HelloFresh)
 
 | Ziel | Messgröße | Status |
 |---|---|---|
-| Erste 3 Workshops halten | Durchgeführt (online oder offline) | Offen |
-| Website live | Öffentlich erreichbar, Login-Portal für Mitglieder aktiv | In Arbeit |
-| Mitglieder-Portal funktionsfähig | Anmeldung, Login, Basisdaten via Pocketbase | Offen |
-| Social Media Kanal gestartet | Instagram, YouTube, TikTok aktiv | Offen |
-| 5.000 Follower auf einem Kanal | Messbarer Aufbau bis Juli | Offen |
+| Website live unter eigener Domain | Öffentlich erreichbar | Offen |
+| Erstes Short veröffentlicht | Auf TikTok/Instagram/YouTube | Offen |
+| Discord aktiv | Erste externe Mitglieder (nicht nur Vater/Bruder) | Offen |
+| Workshop 1 (Level 0: TA) | Durchgeführt + dokumentiert | Offen |
+| Workshop 2 (Level 1: Algorithmen) | Durchgeführt + dokumentiert | Offen |
+| Workshop 3 (Level 2: KI + No-Code) | Durchgeführt + dokumentiert | Offen |
+| KI-Avatar aktiv | Mindestens 5 veröffentlichte Videos | Offen |
+| Vereinskonto eröffnet | Nach e.V.-Eintragung | Offen |
+| LJP-Erstentwurf fertig | Vor Oktober, nicht auf Stichtag warten | Offen |
+| 3+ externe Kontakte | Mit konkretem Kooperationsinteresse | Offen |
 
-## Langfristige Milestones (keine Quartalsziele, aber leitend)
+## Was "geschafft" bedeutet
 
-- Erster erfolgreicher Förderantrag (nach nachweisbarem Impact)
-- Content-System vollständig automatisiert (HITL: Heinrich nur noch als Freigabe-Instanz)
+Sommer 2026 ist geschafft wenn:
+- [ ] Website unter eigener Domain erreichbar bis 01.06.2026
+- [ ] Erstes Short published bis 07.06.2026
+- [ ] Discord aktiv mit ersten externen Mitgliedern
+- [ ] Alle 3 Workshops durchgeführt und dokumentiert (Basis für LJP-Antrag)
+- [ ] Mindestens 3 externe Kontakte mit konkretem Kooperationsinteresse
+- [ ] LJP-Antrag: Erstentwurf fertig bis 01.09.2026
+- [ ] Monorepo: kein loser File mehr im Root
+- [ ] Vereinsregistrierung: abgeschlossen (e.V. im Namen)
+- [ ] Vereinskonto: eröffnet
+- [ ] KI-Avatar: mindestens 5 veröffentlichte Videos
+
+## 3-Jahres-Marker (bis 2029 — nicht Sommer)
+
+- Jährliche Förderungen: >40.000 EUR
+- Wenn nicht erreicht: Strategie-Review (kein emotionaler Rückzug, kein Auflösen — Analyse)
+- Expansionsmodell langfristig: Franchise in anderen Städten
+
+## Langfristige Milestones (10–20 Jahre, keine Quartalsziele)
+
+```
+Workshops (Beweise)
+  → Verein (Institution)
+    → Akademie (Tiefe + Prestige)
+      → Unternehmen (wirtschaftliche Unabhängigkeit)
+        → Partei (politische Intervention)
+```
+
+- Kein Schritt überspringt den vorherigen
+- Politisch aktiv erst nach Jahresbericht + messbarer Reichweite
+- Erste eigene Partei: nach Reichweite und Ökosystem, nicht vorher
 - RAG-System auf lokaler Hardware (Mac Studio) für Datensouveränität
 - Weitere Vereine / Unternehmen als skalierte Kopien dieses Systems
-- Politisches Netzwerk aufgebaut (15–20 Jahres-Horizont)
+
+## Ausstiegsbedingung (bewusst gesetzt)
+
+Nach 3 Jahren ohne Förderungen >40k EUR/Jahr und ohne messbare Reichweite:
+**Strategie-Review, nicht emotionaler Rückzug.** Das ist keine Schwäche — das ist Selbststeuerung.

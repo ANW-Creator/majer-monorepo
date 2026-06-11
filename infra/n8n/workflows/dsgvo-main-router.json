@@ -1,0 +1,536 @@
+{
+  "name": "DSGVO Main Router",
+  "nodes": [
+    {
+      "id": "n001",
+      "name": "Webhook: DSGVO Anfrage",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [240, 400],
+      "webhookId": "dsgvo-anfrage-v1",
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "dsgvo-anfrage",
+        "authentication": "headerAuth",
+        "responseMode": "onReceived",
+        "options": {}
+      },
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "cred-dsgvo-webhook",
+          "name": "DSGVO Webhook Secret"
+        }
+      }
+    },
+    {
+      "id": "n002",
+      "name": "Code: Input normalisieren",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [500, 400],
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "jsCode": "const body = $input.first().json.body ?? $input.first().json;\nconst VALID = ['ART_15', 'ART_17', 'ART_21_WERBUNG'];\nconst article_type = String(body.article_type ?? '').trim().toUpperCase();\nconst person_email = String(body.person_email ?? '').trim().toLowerCase();\nif (!VALID.includes(article_type)) {\n  throw new Error(`Ungültiger article_type: '${article_type}'. Erlaubt: ${VALID.join(', ')}`);\n}\nif (!person_email || !person_email.includes('@')) {\n  throw new Error(`Ungültige E-Mail: '${person_email}'`);\n}\nconst now = new Date();\nconst year = now.getFullYear();\nconst seq = String(Math.floor(Math.random() * 999999)).padStart(6, '0');\nconst referenz_id = `DSGVO-${year}-${seq}`;\nconst frist = new Date(now.getTime() + 30 * 24 * 60 * 60 * 1000);\nreturn [{ json: { article_type, person_email, referenz_id, eingang_timestamp: now.toISOString(), frist_timestamp: frist.toISOString() } }];"
+      }
+    },
+    {
+      "id": "n003",
+      "name": "HTTP: Identity Check",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [760, 400],
+      "parameters": {
+        "method": "GET",
+        "url": "=http://{{$env.POCKETBASE_INTERNAL_URL}}/api/collections/vereinsmitglieder/records",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "httpHeaderAuth",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "filter",
+              "value": "={{\"email='\" + $json.person_email + \"'\"}}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "cred-pb-admin",
+          "name": "PB Admin Token"
+        }
+      }
+    },
+    {
+      "id": "n004",
+      "name": "IF: Person gefunden?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [1020, 400],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict"
+          },
+          "conditions": [
+            {
+              "id": "cond-person-found",
+              "leftValue": "={{ $json.totalItems }}",
+              "rightValue": 0,
+              "operator": {
+                "type": "number",
+                "operation": "gt"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "n005",
+      "name": "Code: Prepare False Response",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [1280, 580],
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "jsCode": "const crypto = require('crypto');\nconst normalized = $('Code: Input normalisieren').first().json;\nconst email_hash = crypto.createHash('sha256').update(normalized.person_email).digest('hex');\nreturn [{ json: { ...normalized, person_id_hash: email_hash, identitaet_verifiziert: false, identitaet_methode: 'NICHT_VERIFIZIERT' } }];"
+      }
+    },
+    {
+      "id": "n006",
+      "name": "Email: Identitaet erforderlich",
+      "type": "n8n-nodes-base.emailSend",
+      "typeVersion": 2.1,
+      "position": [1540, 580],
+      "parameters": {
+        "fromEmail": "datenschutz@digitale-bildung-berlin.de",
+        "toEmail": "={{ $json.person_email }}",
+        "subject": "=Ihre DSGVO-Anfrage — Identitätsverifikation erforderlich — Referenz {{ $json.referenz_id }}",
+        "emailType": "text",
+        "message": "=Guten Tag,\n\nIhre DSGVO-Anfrage ({{ $json.article_type }}) ist eingegangen.\nReferenz: {{ $json.referenz_id }}\nEingangsdatum: {{ $json.eingang_timestamp }}\n\nZur Bearbeitung ist eine Identitätsverifikation erforderlich (Art. 12 Abs. 6 DSGVO).\n\nOptionen:\n1. Antworten Sie auf diese E-Mail von Ihrer registrierten E-Mail-Adresse.\n2. Reichen Sie schriftlich eine Kopie Ihres Lichtbildausweises ein an:\n   MAJER Digitale Bildung & Medienkompetenzen e.V.\n   [Vereinsadresse eintragen]\n\nDie gesetzliche Bearbeitungsfrist beginnt erst nach erfolgreicher Verifikation.\n\nMAJER Digitale Bildung & Medienkompetenzen e.V.\ndatenschutz@digitale-bildung-berlin.de",
+        "options": {}
+      },
+      "credentials": {
+        "smtp": {
+          "id": "cred-smtp",
+          "name": "Hostinger SMTP"
+        }
+      }
+    },
+    {
+      "id": "n007",
+      "name": "HTTP: Log IDENTITAET_AUSSTEHEND",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [1800, 580],
+      "parameters": {
+        "method": "POST",
+        "url": "=http://{{$env.POCKETBASE_INTERNAL_URL}}/api/collections/dsgvo_logs/records",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "httpHeaderAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ referenz_id: $json.referenz_id, anfrage_art: $json.article_type === 'ART_15' ? 'ART_15_AUSKUNFT' : $json.article_type === 'ART_17' ? 'ART_17_LOESCHUNG' : 'ART_21_WIDERSPRUCH_WERBUNG', eingang_timestamp: $json.eingang_timestamp, frist_timestamp: $json.frist_timestamp, status: 'IDENTITAET_AUSSTEHEND', person_id_hash: $json.person_id_hash, identitaet_verifiziert: false, identitaet_methode: 'NICHT_VERIFIZIERT', verlaengerung_genutzt: false }) }}",
+        "options": {}
+      },
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "cred-pb-admin",
+          "name": "PB Admin Token"
+        }
+      }
+    },
+    {
+      "id": "n008",
+      "name": "Code: Person ID Hash",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [1280, 220],
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "jsCode": "const crypto = require('crypto');\nconst pbResponse = $input.first().json;\nconst normalized = $('Code: Input normalisieren').first().json;\nconst person_id = pbResponse.items[0].id;\nconst person_id_hash = crypto.createHash('sha256').update(person_id).digest('hex');\nreturn [{ json: { ...normalized, person_id, person_id_hash, pb_record: pbResponse.items[0] } }];"
+      }
+    },
+    {
+      "id": "n009",
+      "name": "Switch: Artikel-Typ",
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3,
+      "position": [1540, 220],
+      "parameters": {
+        "mode": "rules",
+        "options": {
+          "fallbackOutput": "extra"
+        },
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "options": { "caseSensitive": false, "typeValidation": "loose" },
+                "conditions": [
+                  {
+                    "id": "switch-art15",
+                    "leftValue": "={{ $json.article_type }}",
+                    "rightValue": "ART_15",
+                    "operator": { "type": "string", "operation": "equals" }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "ART_15"
+            },
+            {
+              "conditions": {
+                "options": { "caseSensitive": false, "typeValidation": "loose" },
+                "conditions": [
+                  {
+                    "id": "switch-art17",
+                    "leftValue": "={{ $json.article_type }}",
+                    "rightValue": "ART_17",
+                    "operator": { "type": "string", "operation": "equals" }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "ART_17"
+            },
+            {
+              "conditions": {
+                "options": { "caseSensitive": false, "typeValidation": "loose" },
+                "conditions": [
+                  {
+                    "id": "switch-art21",
+                    "leftValue": "={{ $json.article_type }}",
+                    "rightValue": "ART_21_WERBUNG",
+                    "operator": { "type": "string", "operation": "equals" }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "ART_21_WERBUNG"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "n010",
+      "name": "Code: Compile Auskunft",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [1800, 60],
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "jsCode": "const data = $input.first().json;\nconst record = data.pb_record;\nconst eingang_de = new Date(data.eingang_timestamp).toLocaleDateString('de-DE', { day: '2-digit', month: '2-digit', year: 'numeric' });\nconst frist_de = new Date(data.frist_timestamp).toLocaleDateString('de-DE', { day: '2-digit', month: '2-digit', year: 'numeric' });\nconst abschluss = new Date().toISOString();\nconst auskunft_text = `Ihre Auskunftsanfrage (Art. 15 DSGVO), eingegangen am ${eingang_de}, Referenz ${data.referenz_id}.\\n\\nZu Ihrer Person verarbeiten wir folgende Datenkategorien:\\n  - Kontaktdaten (Name, E-Mail-Adresse)\\n  - Mitgliedschaftsdaten (Eintrittsdatum, Mitgliedsstatus)\\n  - Zahlungsdaten (Mitgliedsbeitrag — nur Buchungsreferenz)\\n  - Kommunikationsdaten (E-Mail-Versandprotokolle)\\n  - Präferenzdaten (Marketing-Opt-Out-Status)\\n\\nVerarbeitungszwecke und Rechtsgrundlagen:\\n  - Vereinsverwaltung: Art. 6 Abs. 1 lit. b DSGVO (Vertragserfüllung Mitgliedschaft)\\n  - Beitragsverwaltung: Art. 6 Abs. 1 lit. c DSGVO i.V.m. § 257 HGB\\n  - Vereinskommunikation: Art. 6 Abs. 1 lit. f DSGVO (berechtigtes Interesse)\\n\\nSpeicherdauer:\\n  - Mitgliedsdaten: bis Austritt + 3 Jahre (§ 195 BGB)\\n  - Buchungsdaten: 10 Jahre ab Buchungsdatum (§ 257 Abs. 4 HGB)\\n  - E-Mail-Protokolle: 6 Monate\\n\\nEmpfänger:\\n  - Vereinsvorstand (intern).\\n  - Technische Dienstleister (Hosting, E-Mail): vertraglich zur Datensparsamkeit verpflichtet. Keine Weitergabe an Dritte zu Werbezwecken.\\n\\nHerkunft der Daten:\\n  - Direkt von Ihnen erhoben (Mitgliedsantrag).\\n\\nIhre weiteren Rechte:\\n  - Art. 16 DSGVO: Berichtigung unrichtiger Daten\\n  - Art. 17 DSGVO: Löschung\\n  - Art. 18 DSGVO: Einschränkung der Verarbeitung\\n  - Art. 21 DSGVO: Widerspruch\\n  - Art. 77 DSGVO: Beschwerde bei der Aufsichtsbehörde\\n\\nFrist für diese Anfrage: ${frist_de}\\n\\nMAJER Digitale Bildung & Medienkompetenzen e.V.\\ndatenschutz@digitale-bildung-berlin.de`;\nreturn [{ json: { ...data, auskunft_text, abschluss_timestamp: abschluss } }];"
+      }
+    },
+    {
+      "id": "n011",
+      "name": "Email: Art15 Auskunft",
+      "type": "n8n-nodes-base.emailSend",
+      "typeVersion": 2.1,
+      "position": [2060, 60],
+      "parameters": {
+        "fromEmail": "datenschutz@digitale-bildung-berlin.de",
+        "toEmail": "={{ $json.person_email }}",
+        "subject": "=Ihre Auskunftsanfrage (Art. 15 DSGVO) — Referenz {{ $json.referenz_id }}",
+        "emailType": "text",
+        "message": "={{ $json.auskunft_text }}",
+        "options": {}
+      },
+      "credentials": {
+        "smtp": {
+          "id": "cred-smtp",
+          "name": "Hostinger SMTP"
+        }
+      }
+    },
+    {
+      "id": "n012",
+      "name": "HTTP: Log ART_15",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [2320, 60],
+      "parameters": {
+        "method": "POST",
+        "url": "=http://{{$env.POCKETBASE_INTERNAL_URL}}/api/collections/dsgvo_logs/records",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "httpHeaderAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ referenz_id: $json.referenz_id, anfrage_art: 'ART_15_AUSKUNFT', eingang_timestamp: $json.eingang_timestamp, frist_timestamp: $json.frist_timestamp, abschluss_timestamp: $json.abschluss_timestamp, status: 'ABGESCHLOSSEN_BEARBEITET', person_id_hash: $json.person_id_hash, identitaet_verifiziert: true, identitaet_methode: 'REGISTRIERTE_EMAIL', verlaengerung_genutzt: false, ergebnis_art: 'VOLLSTAENDIG_BEARBEITET' }) }}",
+        "options": {}
+      },
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "cred-pb-admin",
+          "name": "PB Admin Token"
+        }
+      }
+    },
+    {
+      "id": "n013",
+      "name": "HTTP: Patch is_deleted",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [1800, 220],
+      "parameters": {
+        "method": "PATCH",
+        "url": "=http://{{$env.POCKETBASE_INTERNAL_URL}}/api/collections/vereinsmitglieder/records/{{ $json.person_id }}",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "httpHeaderAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ is_deleted: true }) }}",
+        "options": {}
+      },
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "cred-pb-admin",
+          "name": "PB Admin Token"
+        }
+      }
+    },
+    {
+      "id": "n014",
+      "name": "Email: Art17 Loeschung",
+      "type": "n8n-nodes-base.emailSend",
+      "typeVersion": 2.1,
+      "position": [2060, 220],
+      "parameters": {
+        "fromEmail": "datenschutz@digitale-bildung-berlin.de",
+        "toEmail": "={{ $('Code: Person ID Hash').first().json.person_email }}",
+        "subject": "=Ihre Löschanfrage (Art. 17 DSGVO) — Referenz {{ $('Code: Person ID Hash').first().json.referenz_id }}",
+        "emailType": "text",
+        "message": "=Ihre Löschanfrage (Art. 17 DSGVO), eingegangen am {{ $('Code: Person ID Hash').first().json.eingang_timestamp }}, Referenz {{ $('Code: Person ID Hash').first().json.referenz_id }}.\n\nGelöscht: Stammdaten (logisch — is_deleted = true). Datum: {{ $now.toISO() }}.\n\nNicht gelöscht: Beitragsdaten — Aufbewahrungspflicht § 257 Abs. 4 HGB. Frist: 10 Jahre ab letztem Buchungsdatum. Automatische Vollöschung nach Fristablauf.\n\nDritte informiert: Keine Weitergabe an Dritte in dieser Version.\n\nKein weiterer Handlungsbedarf Ihrerseits.\n\nMAJER Digitale Bildung & Medienkompetenzen e.V.\ndatenschutz@digitale-bildung-berlin.de",
+        "options": {}
+      },
+      "credentials": {
+        "smtp": {
+          "id": "cred-smtp",
+          "name": "Hostinger SMTP"
+        }
+      }
+    },
+    {
+      "id": "n015",
+      "name": "HTTP: Log ART_17",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [2320, 220],
+      "parameters": {
+        "method": "POST",
+        "url": "=http://{{$env.POCKETBASE_INTERNAL_URL}}/api/collections/dsgvo_logs/records",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "httpHeaderAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ referenz_id: $('Code: Person ID Hash').first().json.referenz_id, anfrage_art: 'ART_17_LOESCHUNG', eingang_timestamp: $('Code: Person ID Hash').first().json.eingang_timestamp, frist_timestamp: $('Code: Person ID Hash').first().json.frist_timestamp, abschluss_timestamp: $now.toISO(), status: 'ABGESCHLOSSEN_TEILWEISE', person_id_hash: $('Code: Person ID Hash').first().json.person_id_hash, identitaet_verifiziert: true, identitaet_methode: 'REGISTRIERTE_EMAIL', verlaengerung_genutzt: false, ergebnis_art: 'TEILWEISE_BEARBEITET', ausnahmetatbestand_art_referenz: '§ 257 Abs. 4 HGB — Buchungsbelege 10 Jahre' }) }}",
+        "options": {}
+      },
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "cred-pb-admin",
+          "name": "PB Admin Token"
+        }
+      }
+    },
+    {
+      "id": "n016",
+      "name": "HTTP: Patch marketing_opt_out",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [1800, 380],
+      "parameters": {
+        "method": "PATCH",
+        "url": "=http://{{$env.POCKETBASE_INTERNAL_URL}}/api/collections/vereinsmitglieder/records/{{ $json.person_id }}",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "httpHeaderAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ marketing_opt_out: true }) }}",
+        "options": {}
+      },
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "cred-pb-admin",
+          "name": "PB Admin Token"
+        }
+      }
+    },
+    {
+      "id": "n017",
+      "name": "Email: Art21 Widerspruch",
+      "type": "n8n-nodes-base.emailSend",
+      "typeVersion": 2.1,
+      "position": [2060, 380],
+      "parameters": {
+        "fromEmail": "datenschutz@digitale-bildung-berlin.de",
+        "toEmail": "={{ $('Code: Person ID Hash').first().json.person_email }}",
+        "subject": "=Ihr Widerspruch (Art. 21 Abs. 2 DSGVO) — Referenz {{ $('Code: Person ID Hash').first().json.referenz_id }}",
+        "emailType": "text",
+        "message": "=Ihr Widerspruch (Art. 21 Abs. 2 DSGVO) gegen Direktwerbung ist registriert.\nReferenz: {{ $('Code: Person ID Hash').first().json.referenz_id }}. Verarbeitung zu Werbezwecken eingestellt ab {{ $now.toISO() }}.\n\nGilt für: E-Mail-Marketing, Newsletter, Profiling für Werbezwecke.\n\nKein weiterer Handlungsbedarf Ihrerseits.\n\nMAJER Digitale Bildung & Medienkompetenzen e.V.\ndatenschutz@digitale-bildung-berlin.de",
+        "options": {}
+      },
+      "credentials": {
+        "smtp": {
+          "id": "cred-smtp",
+          "name": "Hostinger SMTP"
+        }
+      }
+    },
+    {
+      "id": "n018",
+      "name": "HTTP: Log ART_21",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [2320, 380],
+      "parameters": {
+        "method": "POST",
+        "url": "=http://{{$env.POCKETBASE_INTERNAL_URL}}/api/collections/dsgvo_logs/records",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "httpHeaderAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ referenz_id: $('Code: Person ID Hash').first().json.referenz_id, anfrage_art: 'ART_21_WIDERSPRUCH_WERBUNG', eingang_timestamp: $('Code: Person ID Hash').first().json.eingang_timestamp, frist_timestamp: $('Code: Person ID Hash').first().json.frist_timestamp, abschluss_timestamp: $now.toISO(), status: 'ABGESCHLOSSEN_BEARBEITET', person_id_hash: $('Code: Person ID Hash').first().json.person_id_hash, identitaet_verifiziert: true, identitaet_methode: 'REGISTRIERTE_EMAIL', verlaengerung_genutzt: false, ergebnis_art: 'VOLLSTAENDIG_BEARBEITET' }) }}",
+        "options": {}
+      },
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "cred-pb-admin",
+          "name": "PB Admin Token"
+        }
+      }
+    },
+    {
+      "id": "n019",
+      "name": "Error Trigger",
+      "type": "n8n-nodes-base.errorTrigger",
+      "typeVersion": 1,
+      "position": [240, 700],
+      "parameters": {}
+    },
+    {
+      "id": "n020",
+      "name": "Email: Error Alert",
+      "type": "n8n-nodes-base.emailSend",
+      "typeVersion": 2.1,
+      "position": [500, 700],
+      "parameters": {
+        "fromEmail": "datenschutz@digitale-bildung-berlin.de",
+        "toEmail": "heinrichmajer2005@gmail.com",
+        "subject": "=[ERROR] DSGVO Main Router — Execution {{ $json.execution.id }}",
+        "emailType": "text",
+        "message": "=Fehler im DSGVO Main Router Workflow.\n\nNode: {{ $json.node.name }}\nFehler: {{ $json.error.message }}\nExecution ID: {{ $json.execution.id }}\nZeit: {{ $now.toISO() }}\n\nDer dsgvo_logs Eintrag (falls erstellt) bleibt auf IN_BEARBEITUNG.\nBitte manuell prüfen und abschließen.",
+        "options": {}
+      },
+      "credentials": {
+        "smtp": {
+          "id": "cred-smtp",
+          "name": "Hostinger SMTP"
+        }
+      }
+    }
+  ],
+  "connections": {
+    "Webhook: DSGVO Anfrage": {
+      "main": [
+        [{ "node": "Code: Input normalisieren", "type": "main", "index": 0 }]
+      ]
+    },
+    "Code: Input normalisieren": {
+      "main": [
+        [{ "node": "HTTP: Identity Check", "type": "main", "index": 0 }]
+      ]
+    },
+    "HTTP: Identity Check": {
+      "main": [
+        [{ "node": "IF: Person gefunden?", "type": "main", "index": 0 }]
+      ]
+    },
+    "IF: Person gefunden?": {
+      "main": [
+        [{ "node": "Code: Person ID Hash", "type": "main", "index": 0 }],
+        [{ "node": "Code: Prepare False Response", "type": "main", "index": 0 }]
+      ]
+    },
+    "Code: Prepare False Response": {
+      "main": [
+        [{ "node": "Email: Identitaet erforderlich", "type": "main", "index": 0 }]
+      ]
+    },
+    "Email: Identitaet erforderlich": {
+      "main": [
+        [{ "node": "HTTP: Log IDENTITAET_AUSSTEHEND", "type": "main", "index": 0 }]
+      ]
+    },
+    "Code: Person ID Hash": {
+      "main": [
+        [{ "node": "Switch: Artikel-Typ", "type": "main", "index": 0 }]
+      ]
+    },
+    "Switch: Artikel-Typ": {
+      "main": [
+        [{ "node": "Code: Compile Auskunft", "type": "main", "index": 0 }],
+        [{ "node": "HTTP: Patch is_deleted", "type": "main", "index": 0 }],
+        [{ "node": "HTTP: Patch marketing_opt_out", "type": "main", "index": 0 }]
+      ]
+    },
+    "Code: Compile Auskunft": {
+      "main": [
+        [{ "node": "Email: Art15 Auskunft", "type": "main", "index": 0 }]
+      ]
+    },
+    "Email: Art15 Auskunft": {
+      "main": [
+        [{ "node": "HTTP: Log ART_15", "type": "main", "index": 0 }]
+      ]
+    },
+    "HTTP: Patch is_deleted": {
+      "main": [
+        [{ "node": "Email: Art17 Loeschung", "type": "main", "index": 0 }]
+      ]
+    },
+    "Email: Art17 Loeschung": {
+      "main": [
+        [{ "node": "HTTP: Log ART_17", "type": "main", "index": 0 }]
+      ]
+    },
+    "HTTP: Patch marketing_opt_out": {
+      "main": [
+        [{ "node": "Email: Art21 Widerspruch", "type": "main", "index": 0 }]
+      ]
+    },
+    "Email: Art21 Widerspruch": {
+      "main": [
+        [{ "node": "HTTP: Log ART_21", "type": "main", "index": 0 }]
+      ]
+    },
+    "Error Trigger": {
+      "main": [
+        [{ "node": "Email: Error Alert", "type": "main", "index": 0 }]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "pinData": {},
+  "meta": {
+    "templateCredsSetupCompleted": false,
+    "instanceId": "majer-local"
+  },
+  "tags": [
+    { "id": "tag-dsgvo", "name": "DSGVO" }
+  ]
+}
