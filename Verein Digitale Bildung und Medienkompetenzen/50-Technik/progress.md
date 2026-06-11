@@ -25,6 +25,68 @@
 
 ## Entries
 
+## 2026-06-11 23:55 — Obsidian-Migration, Media-Ingest (DLP), Canva-Slideshow-Pipeline, 2 Curriculum-Prompts
+**Goal:** Ordnung: Vault im Monorepo als Single Source of Truth, yt-dlp-Ingest für Insta/TikTok, kostenlose Slideshow/Video-Produktion verifizieren, Prompts für Supermarkt-Website + 30-Workshops-Überarbeitung.
+**Done:**
+- Vault-Struktur (00-Index bis 90-Inbox) + Home.md MOC; kompletter docs/-Inhalt migriert (git mv für getrackte, mv für ungetrackte Dateien); docs/README.md als Wegweiser
+- Referenzen aktualisiert: CLAUDE.md (Vault-Regel + Pfade), .claude/settings.json (3 Hooks), workflows/video-transcription.md, ~/.claude/skills/majer-tech-architect/SKILL.md, .gitignore (.obsidian-Editor-State)
+- tools/jarvis/config.json → neuer Vault-Pfad, Inbox=90-Inbox; Smoke-Test read_obsidian OK
+- tools/media_ingest.py (yt-dlp, Download+Captions+Note in 40-Vorbilder/) + Skill .claude/skills/media-ingest/; End-to-End-Test mit YouTube-Video OK (TikTok/Insta-Echttest steht aus — erster echter Link von Heinrich)
+- Canva-Pipeline verifiziert: generate-design → create-from-candidate → replace_text (exakter Wortlaut!) → commit → export PNG 1080x1350; Befund: KI-Generierung verstümmelt Text, replace_text ist Pflicht. Doku: 50-Technik/slideshow-video-pipeline.md
+- Prompts fertig: 20-Curriculum/prompt-website-supermarkt.md (inkl. Demo-Schnitt, Recht, Finanzen) + prompt-30-workshops-ueberarbeitung.md
+**In Progress:** nichts Halbes — alle Phase-1–3-Schritte abgeschlossen.
+**Blocked:** VPS-Deployment (Phase 4, eigene Session); TikTok/Insta-Echttest wartet auf ersten echten Link.
+**Next Step:** prompt-website-supermarkt.md in neue Session kopieren, Block 1 (Demo-Schnitt) planen lassen.
+**Files touched:**
+- Vault-Ordnerstruktur + 00-Index/Home.md (added), docs/* → Vault/* (moved), docs/README.md (added)
+- CLAUDE.md, .claude/settings.json, .gitignore, workflows/video-transcription.md, tools/jarvis/config.json (modified)
+- tools/media_ingest.py, .claude/skills/media-ingest/SKILL.md, 50-Technik/slideshow-video-pipeline.md, 20-Curriculum/prompt-website-supermarkt.md, 20-Curriculum/prompt-30-workshops-ueberarbeitung.md (added)
+**DSGVO touched:** yes — Media-Ingest-Notes enthalten nur öffentliche Creator-Namen; Downloads nur private Analyse; Demo-Vorgabe: keine serverseitige Speicherung
+**Decision Log entry needed:** yes (Vault=SSoT, DLP=volle Analyse, Slides=Canva MCP mit replace_text-Pflicht)
+
+
+## 2026-06-05 — Jarvis Interaktiver Partner (alle 20 Steps, Phase A–E)
+**Goal:** Jarvis von reaktivem Voice-Bot zu vollständigem interaktiven Partner upgraden: Chat-History, proaktive Nachrichten via SSE, Operations Center in Nova, Obsidian Write-Tools, LaunchAgent, Morning Briefing.
+**Done:**
+- `tools/jarvis/health_check.py` — zero_rules-Checks auf `warn` statt `fail` geändert (nur echte Infrastruktur-Fehler bleiben `fail`)
+- `tools/jarvis/config.json` — obsidian_vault_path auf echten Pfad, morning_briefing_time "07:30" hinzugefügt
+- `~/Documents/JarvisVault/{Inbox,Daily,Tasks,Strategies}` — Ordnerstruktur angelegt
+- `tools/jarvis/scheduler.py` — Komplett auf APScheduler umgestellt (BackgroundScheduler, IntervalTrigger, CronTrigger, inject_push, get_jobs_info); vorher ungenutzter apscheduler-Dependency aus requirements.txt wird jetzt genutzt
+- `tools/jarvis/server.py` — GET /events (SSE), POST /push (Broadcast), POST /tts (Audio only, bricht SSE-Loop), GET /api/state, tools_used[] in /speak-Response, write_obsidian_note + create_obsidian_task als neue Tools registriert, scheduler.inject_push(broadcast_sync) im Startup, _last_health_result gecacht
+- `tools/jarvis/frontend/index.html` — Komplett neu: zweispaltiges Layout (Orb links, Chat rechts), Chat-History mit Tool-Badges, SSE-Client via EventSource, Language Toggle DE/EN, Clear-Button, Nova /ops Link
+- `tools/jarvis/tools/obsidian.py` — write_note(), create_task(), read_daily_note() hinzugefügt; _load_config() als shared helper
+- `tools/jarvis/tools/__init__.py` — write_obsidian_note, create_obsidian_task, read_daily_note exportiert
+- `tools/jarvis/launchd/com.majer.jarvis.plist` — Neu erstellt; startet server.py via .venv python beim Login (KeepAlive, ThrottleInterval 30s, stdout/stderr in logs/)
+- `apps/nova/lib/jarvis.ts` — JarvisState-Types + fetchJarvisState()
+- `apps/nova/app/ops/page.tsx` — Operations Center: AgentStatus, CronJobs, Strategies, Portfolio Placeholder, Health Check Detail
+- `apps/nova/app/api/jarvis/route.ts` — Nova→Jarvis Bridge (server-side, CORS-sicher)
+- `apps/nova/app/strategies/page.tsx` — Nav-Link zu /ops
+- `apps/nova/lib/api.ts` — Vorexistierenden TypeScript-Fehler (authHeaders-Typ) behoben
+- `tools/jarvis/.env.example` — JARVIS_URL für Nova dokumentiert
+**In Progress:** —
+**Blocked:**
+- Step 1 (YT Agent SSH-Investigation) — manuell, Heinrich SSH auf VPS, Root Cause zero_rules klären
+- LaunchAgent aktivieren — manuell: `ln -sf .../com.majer.jarvis.plist ~/Library/LaunchAgents/ && launchctl load ...`
+- Obsidian installieren — brew nicht im Claude-Shell-Kontext erreichbar; manuell: `brew install --cask obsidian`
+**Next Step:** Jarvis server starten (`cd tools/jarvis && python server.py`), dann Browser öffnen auf `http://localhost:8000/ui` → Chat-History und Tool-Badges testen. Dann `curl http://localhost:8000/api/state` → Jobs prüfen.
+**Files touched:**
+- `tools/jarvis/health_check.py` (modified)
+- `tools/jarvis/config.json` (modified)
+- `tools/jarvis/scheduler.py` (modified — complete rewrite)
+- `tools/jarvis/server.py` (modified — major additions)
+- `tools/jarvis/frontend/index.html` (modified — complete rewrite)
+- `tools/jarvis/tools/obsidian.py` (modified)
+- `tools/jarvis/tools/__init__.py` (modified)
+- `tools/jarvis/launchd/com.majer.jarvis.plist` (added)
+- `apps/nova/lib/jarvis.ts` (added)
+- `apps/nova/app/ops/page.tsx` (added)
+- `apps/nova/app/api/jarvis/route.ts` (added)
+- `apps/nova/app/strategies/page.tsx` (modified)
+- `apps/nova/lib/api.ts` (modified — bugfix)
+- `tools/jarvis/.env.example` (modified)
+**DSGVO touched:** no — alle Daten lokal, kein PII
+**Decision Log entry needed:** yes — Scheduler-Architektur und SSE-Modell
+
 ## 2026-05-08 — Nate Herk Video-Bibliothek + Docs-Cleanup
 **Goal:** Alle 24 Nate Herk Videos als Wissensdokumente dokumentieren, veraltete Docs bereinigen, klare Prioritäten-Struktur herstellen.
 

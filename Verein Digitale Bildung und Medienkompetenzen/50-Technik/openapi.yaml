@@ -1,0 +1,1706 @@
+openapi: 3.1.0
+
+info:
+  title: MAJER Digitale Bildung e.V. — Verein API
+  version: 1.0.0
+  description: |
+    REST API für die Vereinsplattform MAJER Digitale Bildung e.V., Berlin-Wedding.
+
+    Zwei Schichten:
+    - **PocketBase Native API** (`pb.verein.digitale-bildung.de`): einfache CRUD-Operationen direkt
+    - **Next.js API Routes** (`verein.digitale-bildung.de/api/v1`): Business-Logik, KI, Webhooks
+
+    Dieses Dokument beschreibt ausschließlich die Next.js API Routes (Schicht B).
+  contact:
+    name: MAJER Digitale Bildung e.V. — Vorstand
+    email: vorstand@digitale-bildung.de
+  license:
+    name: Private — Nicht öffentlich lizenziert
+
+servers:
+  - url: https://verein.digitale-bildung.de/api/v1
+    description: Production
+  - url: http://localhost:3001/api/v1
+    description: Development
+
+tags:
+  - name: system
+    description: Health und Status
+  - name: auth
+    description: Authentifizierung via PocketBase
+  - name: mitgliedsantraege
+    description: Mitgliedsantrag einreichen und verwalten
+  - name: mitglieder
+    description: Vereinsmitglieder verwalten (Admin)
+  - name: tasks
+    description: Interne Task-Verwaltung
+  - name: content
+    description: KI-gestützte Content-Generierung
+  - name: agents
+    description: Agent-Orchestrierung
+  - name: context
+    description: Interne Kontext-Dokumente
+  - name: webhooks
+    description: Webhook-Receiver für n8n und Agenten
+
+security:
+  - PocketbaseJWT: []
+
+components:
+
+  securitySchemes:
+    PocketbaseJWT:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+      description: PocketBase auth token. Erhalten via POST /auth/login.
+    AdminCookie:
+      type: apiKey
+      in: cookie
+      name: pb_auth
+      description: httpOnly-Cookie gesetzt via POST /auth/login. Nur im Browser-Kontext.
+    WebhookSecret:
+      type: apiKey
+      in: header
+      name: X-Webhook-Secret
+      description: Shared Secret für n8n und Agent-Heartbeat-Endpunkte.
+
+  schemas:
+
+    Error:
+      type: object
+      required:
+        - error
+      properties:
+        error:
+          type: object
+          required:
+            - code
+            - message
+            - status
+          properties:
+            code:
+              type: string
+              example: MITGLIED_NOT_FOUND
+            message:
+              type: string
+              example: Kein Vereinsmitglied mit dieser ID gefunden.
+            status:
+              type: integer
+              example: 404
+            timestamp:
+              type: string
+              format: date-time
+              example: "2026-06-06T12:00:00Z"
+
+    PaginationMeta:
+      type: object
+      required:
+        - page
+        - perPage
+        - totalItems
+        - totalPages
+      properties:
+        page:
+          type: integer
+          example: 1
+        perPage:
+          type: integer
+          example: 20
+        totalItems:
+          type: integer
+          example: 47
+        totalPages:
+          type: integer
+          example: 3
+
+    Adresse:
+      type: object
+      required:
+        - strasse
+        - plz
+        - ort
+      properties:
+        strasse:
+          type: string
+          example: Müllerstraße 42
+        plz:
+          type: string
+          pattern: '^[0-9]{5}$'
+          example: "13353"
+        ort:
+          type: string
+          example: Berlin
+
+    Mitgliedsstatus:
+      type: string
+      enum:
+        - AKTIV
+        - PASSIV
+        - AUSGETRETEN
+        - GESPERRT
+
+    Beitragsart:
+      type: string
+      enum:
+        - VOLLMITGLIED
+        - FOERDERMITGLIED
+        - EHRENMITGLIED
+
+    AntragStatus:
+      type: string
+      enum:
+        - OFFEN
+        - ANGENOMMEN
+        - ABGELEHNT
+        - ZURUECKGEZOGEN
+
+    Vereinsmitglied:
+      type: object
+      required:
+        - id
+        - vorname
+        - nachname
+        - email
+        - mitgliedsstatus
+        - beitragsart
+        - eintrittsdatum
+        - marketing_opt_out
+        - is_deleted
+        - created
+        - updated
+      properties:
+        id:
+          type: string
+          example: rec_abc123
+        vorname:
+          type: string
+          example: Maria
+        nachname:
+          type: string
+          example: Mustermann
+        email:
+          type: string
+          format: email
+          example: maria@example.de
+        telefon:
+          type: string
+          nullable: true
+          example: "+49 30 12345678"
+        adresse:
+          $ref: '#/components/schemas/Adresse'
+        geburtsdatum:
+          type: string
+          format: date
+          example: "2000-01-15"
+        mitgliedsstatus:
+          $ref: '#/components/schemas/Mitgliedsstatus'
+        beitragsart:
+          $ref: '#/components/schemas/Beitragsart'
+        eintrittsdatum:
+          type: string
+          format: date
+          example: "2026-01-01"
+        austrittsdatum:
+          type: string
+          format: date
+          nullable: true
+          example: null
+        marketing_opt_out:
+          type: boolean
+          description: "Art. 21 Abs. 2 DSGVO. Kann nur auf true gesetzt werden — nie zurück auf false."
+          example: false
+        is_deleted:
+          type: boolean
+          description: "Art. 17 DSGVO — Soft Delete. Nie in Listenresponses zurückgeben."
+          example: false
+        created:
+          type: string
+          format: date-time
+        updated:
+          type: string
+          format: date-time
+
+    Mitgliedsantrag:
+      type: object
+      required:
+        - id
+        - vorname
+        - nachname
+        - email
+        - adresse
+        - geburtsdatum
+        - beitragsart_wunsch
+        - status
+        - eingereicht_am
+        - created
+        - updated
+      properties:
+        id:
+          type: string
+        vorname:
+          type: string
+        nachname:
+          type: string
+        email:
+          type: string
+          format: email
+        telefon:
+          type: string
+          nullable: true
+        adresse:
+          $ref: '#/components/schemas/Adresse'
+        geburtsdatum:
+          type: string
+          format: date
+        beitragsart_wunsch:
+          $ref: '#/components/schemas/Beitragsart'
+        motivation:
+          type: string
+          nullable: true
+          maxLength: 1000
+        status:
+          $ref: '#/components/schemas/AntragStatus'
+        eingereicht_am:
+          type: string
+          format: date-time
+        bearbeitet_von:
+          type: string
+          nullable: true
+          description: ID des Vorstand-Users, der den Antrag bearbeitet hat
+        bearbeitet_am:
+          type: string
+          format: date-time
+          nullable: true
+        ablehnung_grund:
+          type: string
+          nullable: true
+        created:
+          type: string
+          format: date-time
+        updated:
+          type: string
+          format: date-time
+
+    Task:
+      type: object
+      required:
+        - id
+        - title
+        - priority
+        - status
+        - module
+        - created
+        - updated
+      properties:
+        id:
+          type: string
+        title:
+          type: string
+        description:
+          type: string
+          default: ""
+        priority:
+          type: integer
+          minimum: 1
+          maximum: 5
+          example: 3
+        status:
+          type: string
+          enum:
+            - open
+            - in_progress
+            - done
+        module:
+          type: string
+          enum:
+            - verein
+            - trading
+            - privat
+            - projects
+        due_date:
+          type: string
+          format: date
+          nullable: true
+        created:
+          type: string
+          format: date-time
+        updated:
+          type: string
+          format: date-time
+
+    ContentItem:
+      type: object
+      required:
+        - id
+        - title
+        - type
+        - script
+        - status
+        - created
+        - updated
+      properties:
+        id:
+          type: string
+        title:
+          type: string
+        type:
+          type: string
+          enum:
+            - short
+            - long
+            - post
+        script:
+          type: string
+        status:
+          type: string
+          enum:
+            - draft
+            - approved
+            - published
+        created:
+          type: string
+          format: date-time
+        updated:
+          type: string
+          format: date-time
+
+    Agent:
+      type: object
+      required:
+        - id
+        - name
+        - status
+        - computed_status
+      properties:
+        id:
+          type: string
+        name:
+          type: string
+        description:
+          type: string
+        status:
+          type: string
+          enum:
+            - active
+            - inactive
+            - frozen
+        computed_status:
+          type: string
+          enum:
+            - active
+            - inactive
+            - frozen
+          description: Berechneter Status basierend auf Heartbeat (frozen wenn > 5 Minuten kein Heartbeat)
+        last_heartbeat:
+          type: string
+          format: date-time
+          nullable: true
+
+    AuditLogEntry:
+      type: object
+      required:
+        - id
+        - aktion
+        - initiiert_von
+        - timestamp
+      properties:
+        id:
+          type: string
+        aktion:
+          type: string
+          enum:
+            - SOFT_DELETE
+            - STATUS_AENDERUNG
+            - MARKETING_OPT_OUT
+        betroffene_id:
+          type: string
+          description: ID des betroffenen Datensatzes
+        initiiert_von:
+          type: string
+          description: User-ID des Ausführenden
+        timestamp:
+          type: string
+          format: date-time
+        physische_loeschung_ab:
+          type: string
+          format: date
+          nullable: true
+          description: Datum nach § 257 HGB
+
+paths:
+
+  /health:
+    get:
+      tags:
+        - system
+      operationId: getHealth
+      summary: Service-Status prüfen
+      security: []
+      responses:
+        '200':
+          description: Service erreichbar
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                  - status
+                  - timestamp
+                  - version
+                  - pocketbase
+                properties:
+                  status:
+                    type: string
+                    enum:
+                      - ok
+                      - degraded
+                    example: ok
+                  timestamp:
+                    type: string
+                    format: date-time
+                  version:
+                    type: string
+                    example: "1.0.0"
+                  pocketbase:
+                    type: string
+                    enum:
+                      - connected
+                      - disconnected
+              example:
+                status: ok
+                timestamp: "2026-06-06T12:00:00Z"
+                version: "1.0.0"
+                pocketbase: connected
+
+  /auth/login:
+    post:
+      tags:
+        - auth
+      operationId: authLogin
+      summary: Login mit E-Mail und Passwort
+      description: |
+        Authentifiziert gegen PocketBase. Setzt zusätzlich einen httpOnly-Cookie (pb_auth)
+        für Browser-Sessions. Der Token kann auch als Bearer verwendet werden.
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - email
+                - password
+              properties:
+                email:
+                  type: string
+                  format: email
+                password:
+                  type: string
+                  minLength: 8
+            example:
+              email: vorstand@digitale-bildung.de
+              password: "••••••••"
+      responses:
+        '200':
+          description: Login erfolgreich
+          headers:
+            Set-Cookie:
+              description: "pb_auth=<token>; HttpOnly; Secure; SameSite=Strict"
+              schema:
+                type: string
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                  - token
+                  - user
+                properties:
+                  token:
+                    type: string
+                    description: PocketBase JWT — für Bearer-Auth in API-Clients
+                  user:
+                    type: object
+                    properties:
+                      id:
+                        type: string
+                      email:
+                        type: string
+                      name:
+                        type: string
+        '401':
+          description: Ungültige Anmeldedaten
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              example:
+                error:
+                  code: UNAUTHORIZED
+                  message: E-Mail oder Passwort ist falsch.
+                  status: 401
+                  timestamp: "2026-06-06T12:00:00Z"
+        '429':
+          description: Zu viele Login-Versuche
+          headers:
+            Retry-After:
+              schema:
+                type: integer
+              example: 300
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+
+  /auth/logout:
+    post:
+      tags:
+        - auth
+      operationId: authLogout
+      summary: Session beenden und Cookie löschen
+      responses:
+        '204':
+          description: Logout erfolgreich — Cookie wird gelöscht
+          headers:
+            Set-Cookie:
+              description: pb_auth=; HttpOnly; Secure; SameSite=Strict; Max-Age=0
+              schema:
+                type: string
+        '401':
+          description: Keine aktive Session
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+
+  /auth/me:
+    get:
+      tags:
+        - auth
+      operationId: authMe
+      summary: Aktuelle Session abrufen
+      responses:
+        '200':
+          description: Aktuelle User-Daten
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                  - id
+                  - email
+                properties:
+                  id:
+                    type: string
+                  email:
+                    type: string
+                  name:
+                    type: string
+                  role:
+                    type: string
+                    enum:
+                      - vorstand
+                      - mitglied
+        '401':
+          description: Kein gültiges Auth-Token
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+
+  /mitgliedsantraege:
+    post:
+      tags:
+        - mitgliedsantraege
+      operationId: createMitgliedsantrag
+      summary: Mitgliedsantrag einreichen (öffentlich, ohne Auth)
+      description: |
+        Öffentlicher Endpunkt — kein Auth-Token erforderlich.
+        Prüft auf doppelte E-Mail-Einreichung.
+        Speichert Consent-Timestamp für Art. 6 Abs. 1 lit. a DSGVO.
+        Löst n8n-Webhook `antrag-eingereicht` aus.
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - vorname
+                - nachname
+                - email
+                - adresse
+                - geburtsdatum
+                - beitragsart_wunsch
+                - datenschutz_zugestimmt
+              properties:
+                vorname:
+                  type: string
+                  minLength: 2
+                nachname:
+                  type: string
+                  minLength: 2
+                email:
+                  type: string
+                  format: email
+                telefon:
+                  type: string
+                adresse:
+                  $ref: '#/components/schemas/Adresse'
+                geburtsdatum:
+                  type: string
+                  format: date
+                beitragsart_wunsch:
+                  $ref: '#/components/schemas/Beitragsart'
+                motivation:
+                  type: string
+                  maxLength: 1000
+                datenschutz_zugestimmt:
+                  type: boolean
+                  description: "Pflichtfeld — Art. 6 Abs. 1 lit. a DSGVO. Muss true sein."
+                  enum:
+                    - true
+            example:
+              vorname: Maria
+              nachname: Mustermann
+              email: maria@example.de
+              adresse:
+                strasse: Müllerstraße 12
+                plz: "13353"
+                ort: Berlin
+              geburtsdatum: "2000-01-15"
+              beitragsart_wunsch: VOLLMITGLIED
+              motivation: Ich möchte digitale Bildung in Wedding mitgestalten.
+              datenschutz_zugestimmt: true
+      responses:
+        '201':
+          description: Antrag eingereicht
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                  - id
+                  - message
+                properties:
+                  id:
+                    type: string
+                  message:
+                    type: string
+              example:
+                id: rec_abc123
+                message: Dein Antrag wurde eingereicht. Wir melden uns innerhalb von 7 Werktagen.
+        '400':
+          description: Validierungsfehler (fehlende Felder oder datenschutz_zugestimmt != true)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              example:
+                error:
+                  code: VALIDATION_ERROR
+                  message: datenschutz_zugestimmt muss true sein.
+                  status: 400
+                  timestamp: "2026-06-06T12:00:00Z"
+        '409':
+          description: E-Mail hat bereits einen offenen Antrag
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              example:
+                error:
+                  code: CONFLICT
+                  message: Für diese E-Mail-Adresse liegt bereits ein offener Antrag vor.
+                  status: 409
+                  timestamp: "2026-06-06T12:00:00Z"
+        '429':
+          description: Rate Limit erreicht (5 Requests / 15 Minuten pro IP)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+
+    get:
+      tags:
+        - mitgliedsantraege
+      operationId: listMitgliedsantraege
+      summary: Alle Anträge auflisten (Admin)
+      parameters:
+        - name: status
+          in: query
+          schema:
+            $ref: '#/components/schemas/AntragStatus'
+        - name: page
+          in: query
+          schema:
+            type: integer
+            default: 1
+            minimum: 1
+        - name: perPage
+          in: query
+          schema:
+            type: integer
+            default: 20
+            minimum: 1
+            maximum: 100
+      responses:
+        '200':
+          description: Antragliste
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                  - items
+                  - meta
+                properties:
+                  items:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/Mitgliedsantrag'
+                  meta:
+                    $ref: '#/components/schemas/PaginationMeta'
+        '401':
+          description: Nicht authentifiziert
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '403':
+          description: Rolle nicht ausreichend (erfordert vorstand)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+
+  /mitgliedsantraege/{id}/status:
+    patch:
+      tags:
+        - mitgliedsantraege
+      operationId: updateAntragStatus
+      summary: Antrag annehmen oder ablehnen (Admin)
+      description: |
+        Bei ANGENOMMEN: erstellt automatisch einen Vereinsmitglied-Datensatz
+        und löst n8n-Webhook `mitglied-erstellt` aus.
+        Bei ABGELEHNT: ablehnung_grund ist Pflichtfeld.
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - status
+              properties:
+                status:
+                  type: string
+                  enum:
+                    - ANGENOMMEN
+                    - ABGELEHNT
+                ablehnung_grund:
+                  type: string
+                  description: Pflichtfeld wenn status=ABGELEHNT
+            example:
+              status: ANGENOMMEN
+      responses:
+        '200':
+          description: Status aktualisiert
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Mitgliedsantrag'
+        '400':
+          description: Ungültiger Übergang oder ablehnung_grund fehlt
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              example:
+                error:
+                  code: INVALID_STATUS_TRANSITION
+                  message: Ein bereits bearbeiteter Antrag kann nicht erneut bearbeitet werden.
+                  status: 400
+                  timestamp: "2026-06-06T12:00:00Z"
+        '404':
+          description: Antrag nicht gefunden
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+
+  /mitglieder:
+    get:
+      tags:
+        - mitglieder
+      operationId: listMitglieder
+      summary: Aktive Mitglieder auflisten (Admin)
+      description: Gibt ausschließlich Datensätze mit is_deleted=false zurück.
+      parameters:
+        - name: status
+          in: query
+          schema:
+            $ref: '#/components/schemas/Mitgliedsstatus'
+        - name: beitragsart
+          in: query
+          schema:
+            $ref: '#/components/schemas/Beitragsart'
+        - name: q
+          in: query
+          description: Freitextsuche auf Vorname, Nachname, E-Mail
+          schema:
+            type: string
+        - name: page
+          in: query
+          schema:
+            type: integer
+            default: 1
+        - name: perPage
+          in: query
+          schema:
+            type: integer
+            default: 20
+            maximum: 100
+      responses:
+        '200':
+          description: Mitgliederliste
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                  - items
+                  - meta
+                properties:
+                  items:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/Vereinsmitglied'
+                  meta:
+                    $ref: '#/components/schemas/PaginationMeta'
+        '401':
+          description: Nicht authentifiziert
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+
+  /mitglieder/{id}:
+    get:
+      tags:
+        - mitglieder
+      operationId: getMitglied
+      summary: Mitglied abrufen (Admin)
+      description: Gibt HTTP 404 zurück wenn is_deleted=true.
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Mitglieds-Detail
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Vereinsmitglied'
+        '404':
+          description: Nicht gefunden oder soft-deleted
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+
+    patch:
+      tags:
+        - mitglieder
+      operationId: updateMitglied
+      summary: Mitglied aktualisieren (Admin)
+      description: |
+        marketing_opt_out kann nur auf true gesetzt werden (DSGVO Art. 21 Abs. 2).
+        Versuch, es auf false zu setzen → HTTP 403, Code DSGVO_VIOLATION.
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                telefon:
+                  type: string
+                  nullable: true
+                adresse:
+                  $ref: '#/components/schemas/Adresse'
+                mitgliedsstatus:
+                  $ref: '#/components/schemas/Mitgliedsstatus'
+                beitragsart:
+                  $ref: '#/components/schemas/Beitragsart'
+                marketing_opt_out:
+                  type: boolean
+                  description: Nur true erlaubt. false → HTTP 403.
+      responses:
+        '200':
+          description: Aktualisiertes Mitglied
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Vereinsmitglied'
+        '403':
+          description: DSGVO-Verletzung (marketing_opt_out=false versucht)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              example:
+                error:
+                  code: DSGVO_VIOLATION
+                  message: marketing_opt_out kann nicht auf false gesetzt werden (Art. 21 Abs. 2 DSGVO).
+                  status: 403
+                  timestamp: "2026-06-06T12:00:00Z"
+        '404':
+          description: Nicht gefunden
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+
+    delete:
+      tags:
+        - mitglieder
+      operationId: deleteMitglied
+      summary: Mitglied soft-deleten (Art. 17 DSGVO)
+      description: |
+        Setzt is_deleted=true. Erstellt Eintrag in dsgvo_logs-Collection.
+        Physische Löschung erfolgt nach § 257 HGB (10 Jahre für Beitragsdaten)
+        durch separaten Batch-Job.
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Soft Delete durchgeführt, Audit-Log erstellt
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                  - id
+                  - audit_log_id
+                  - physische_loeschung_ab
+                properties:
+                  id:
+                    type: string
+                  audit_log_id:
+                    type: string
+                  physische_loeschung_ab:
+                    type: string
+                    format: date
+                    description: Datum nach § 257 HGB (10 Jahre ab Löschdatum)
+              example:
+                id: rec_abc123
+                audit_log_id: rec_audit456
+                physische_loeschung_ab: "2036-06-06"
+        '404':
+          description: Nicht gefunden
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+
+  /tasks:
+    get:
+      tags:
+        - tasks
+      operationId: listTasks
+      summary: Tasks auflisten
+      parameters:
+        - name: module
+          in: query
+          schema:
+            type: string
+            enum:
+              - verein
+              - trading
+              - privat
+              - projects
+        - name: status
+          in: query
+          schema:
+            type: string
+            enum:
+              - open
+              - in_progress
+              - done
+      responses:
+        '200':
+          description: Task-Liste
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                  - tasks
+                properties:
+                  tasks:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/Task'
+        '503':
+          description: PocketBase nicht erreichbar
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  tasks:
+                    type: array
+                    items: {}
+                    description: Leeres Array als Fallback
+                  error:
+                    type: string
+
+    post:
+      tags:
+        - tasks
+      operationId: createTask
+      summary: Task erstellen
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - title
+                - module
+              properties:
+                title:
+                  type: string
+                description:
+                  type: string
+                  default: ""
+                priority:
+                  type: integer
+                  minimum: 1
+                  maximum: 5
+                  default: 3
+                module:
+                  type: string
+                  enum:
+                    - verein
+                    - trading
+                    - privat
+                    - projects
+                due_date:
+                  type: string
+                  format: date
+                  nullable: true
+            example:
+              title: Website live schalten
+              description: Vor Launch Impressum prüfen
+              priority: 1
+              module: verein
+              due_date: "2026-06-15"
+      responses:
+        '201':
+          description: Task erstellt
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                  - task
+                properties:
+                  task:
+                    $ref: '#/components/schemas/Task'
+        '400':
+          description: Validierungsfehler
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+
+  /tasks/{id}:
+    patch:
+      tags:
+        - tasks
+      operationId: updateTask
+      summary: Task aktualisieren
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                title:
+                  type: string
+                description:
+                  type: string
+                status:
+                  type: string
+                  enum:
+                    - open
+                    - in_progress
+                    - done
+                priority:
+                  type: integer
+                  minimum: 1
+                  maximum: 5
+                due_date:
+                  type: string
+                  format: date
+                  nullable: true
+      responses:
+        '200':
+          description: Aktualisierter Task
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                  - task
+                properties:
+                  task:
+                    $ref: '#/components/schemas/Task'
+        '404':
+          description: Task nicht gefunden
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+
+    delete:
+      tags:
+        - tasks
+      operationId: deleteTask
+      summary: Task löschen
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        '204':
+          description: Erfolgreich gelöscht
+        '404':
+          description: Task nicht gefunden
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+
+  /content:
+    get:
+      tags:
+        - content
+      operationId: listContent
+      summary: Content-Items auflisten
+      parameters:
+        - name: status
+          in: query
+          schema:
+            type: string
+            enum:
+              - draft
+              - approved
+              - published
+        - name: type
+          in: query
+          schema:
+            type: string
+            enum:
+              - short
+              - long
+              - post
+      responses:
+        '200':
+          description: Content-Liste
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                  - items
+                properties:
+                  items:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/ContentItem'
+
+    post:
+      tags:
+        - content
+      operationId: generateContent
+      summary: Skript per KI generieren und als Draft speichern
+      description: |
+        Ruft Claude claude-sonnet-4-6 auf. Stimme und Stil aus context/voice.md.
+        Speichert als Draft in PocketBase (falls verbunden).
+        Rate Limit: 20 Requests/Stunde pro Token.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - title
+                - type
+                - idea
+              properties:
+                title:
+                  type: string
+                type:
+                  type: string
+                  enum:
+                    - short
+                    - long
+                    - post
+                idea:
+                  type: string
+                  maxLength: 2000
+            example:
+              title: Warum Medienkompetenz wichtiger ist als Mathe
+              type: short
+              idea: Kinder lernen Bruchrechnung aber nicht wie Algorithmen ihre Meinung formen
+      responses:
+        '201':
+          description: Skript generiert
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                  - script
+                properties:
+                  script:
+                    type: string
+                  id:
+                    type: string
+                    nullable: true
+                    description: PocketBase-ID des gespeicherten Drafts. null wenn PB nicht erreichbar.
+        '400':
+          description: Fehlende Pflichtfelder
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '502':
+          description: Claude API nicht erreichbar
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+
+  /content/{id}:
+    get:
+      tags:
+        - content
+      operationId: getContent
+      summary: Content-Item abrufen
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Content-Item
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ContentItem'
+        '404':
+          description: Nicht gefunden
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+
+    patch:
+      tags:
+        - content
+      operationId: updateContent
+      summary: Content-Item aktualisieren (Titel, Status, Skript)
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                title:
+                  type: string
+                status:
+                  type: string
+                  enum:
+                    - draft
+                    - approved
+                    - published
+                script:
+                  type: string
+      responses:
+        '200':
+          description: Aktualisiertes Content-Item
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ContentItem'
+        '404':
+          description: Nicht gefunden
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+
+  /agents:
+    get:
+      tags:
+        - agents
+      operationId: listAgents
+      summary: Alle Agenten mit berechnetem Heartbeat-Status auflisten
+      responses:
+        '200':
+          description: Agenten-Liste
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                  - agents
+                properties:
+                  agents:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/Agent'
+
+  /agents/{id}:
+    get:
+      tags:
+        - agents
+      operationId: getAgent
+      summary: Agent-Detail abrufen
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Agent-Detail
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Agent'
+        '404':
+          description: Agent nicht gefunden
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+
+  /agents/{id}/settings:
+    patch:
+      tags:
+        - agents
+      operationId: updateAgentSettings
+      summary: Agenten-Einstellungen aktualisieren
+      description: Schema der settings variiert pro Agent — kein festes Schema definierbar.
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: true
+              description: Agent-spezifische Key-Value-Paare
+      responses:
+        '200':
+          description: Settings gespeichert
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  id:
+                    type: string
+                  settings:
+                    type: object
+                    additionalProperties: true
+        '404':
+          description: Agent nicht gefunden
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+
+  /agents/{id}/trigger:
+    post:
+      tags:
+        - agents
+      operationId: triggerAgent
+      summary: Agent manuell triggern
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                payload:
+                  type: object
+                  additionalProperties: true
+      responses:
+        '202':
+          description: Trigger akzeptiert — Agent wird asynchron ausgeführt
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                  - triggered
+                properties:
+                  triggered:
+                    type: boolean
+                  job_id:
+                    type: string
+                    nullable: true
+        '404':
+          description: Agent nicht gefunden
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+
+  /context:
+    get:
+      tags:
+        - context
+      operationId: getContext
+      summary: Kontext-Dateien lesen
+      description: |
+        Gibt Dateiliste oder Dateiinhalt zurück.
+        Erlaubte Basispfade: context/, docs/, references/recherche-2026/
+        Path Traversal wird abgeblockt.
+      parameters:
+        - name: file
+          in: query
+          description: Dateiname (relativ zum context/-Verzeichnis) oder prefixiert mit docs/ / recherche-2026/
+          schema:
+            type: string
+            example: voice.md
+        - name: section
+          in: query
+          description: Vordefinierter Abschnitt
+          schema:
+            type: string
+            enum:
+              - decisions
+              - recherche
+      responses:
+        '200':
+          description: Dateiliste oder Dateiinhalt
+          content:
+            application/json:
+              schema:
+                oneOf:
+                  - type: object
+                    required:
+                      - files
+                    properties:
+                      files:
+                        type: array
+                        items:
+                          type: string
+                  - type: object
+                    required:
+                      - content
+                      - file
+                    properties:
+                      content:
+                        type: string
+                      file:
+                        type: string
+                      lastModified:
+                        type: string
+                        format: date-time
+        '403':
+          description: Pfad außerhalb erlaubter Verzeichnisse
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '404':
+          description: Datei nicht gefunden
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+
+  /webhooks/n8n/{event}:
+    post:
+      tags:
+        - webhooks
+      operationId: receiveN8nWebhook
+      summary: n8n-Workflow-Event empfangen
+      description: |
+        Gesichert via X-Webhook-Secret Header.
+        Handler antwortet sofort mit HTTP 200 — Verarbeitung asynchron.
+      security:
+        - WebhookSecret: []
+      parameters:
+        - name: event
+          in: path
+          required: true
+          schema:
+            type: string
+            enum:
+              - mitglied-erstellt
+              - antrag-eingereicht
+              - beitrag-faellig
+              - dsgvo-anfrage
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - event
+                - payload
+              properties:
+                event:
+                  type: string
+                payload:
+                  type: object
+                  additionalProperties: true
+                timestamp:
+                  type: string
+                  format: date-time
+            example:
+              event: antrag-eingereicht
+              payload:
+                antrag_id: rec_abc123
+                email: maria@example.de
+                beitragsart: VOLLMITGLIED
+              timestamp: "2026-06-06T12:00:00Z"
+      responses:
+        '200':
+          description: Event empfangen und zur Verarbeitung eingereiht
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                  - processed
+                  - event_id
+                properties:
+                  processed:
+                    type: boolean
+                  event_id:
+                    type: string
+        '401':
+          description: Ungültiges oder fehlendes Webhook-Secret
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '400':
+          description: Unbekanntes Event oder fehlerhafte Payload
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+
+  /webhooks/agent/heartbeat:
+    post:
+      tags:
+        - webhooks
+      operationId: agentHeartbeat
+      summary: Agent-Heartbeat empfangen und in agent_logs speichern
+      security:
+        - WebhookSecret: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - agent_name
+                - status
+              properties:
+                agent_name:
+                  type: string
+                status:
+                  type: string
+                  enum:
+                    - active
+                    - idle
+                    - error
+                message:
+                  type: string
+            example:
+              agent_name: content-scheduler
+              status: active
+              message: 3 Posts geplant für KW 24
+      responses:
+        '204':
+          description: Heartbeat in agent_logs gespeichert
+        '400':
+          description: Fehlende Pflichtfelder
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '401':
+          description: Ungültiges Webhook-Secret
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'

@@ -1,9 +1,9 @@
 # Workflow: Video-Transkription
 
-**Ziel:** YouTube-Videos transkribieren und als strukturierte Wissensdokumente in `docs/tools/` ablegen.
+**Ziel:** YouTube-Videos transkribieren und als strukturierte Wissensdokumente in `"Verein Digitale Bildung und Medienkompetenzen"/50-Technik/tools/` ablegen.
 
 **Inputs:** YouTube-URL oder Liste von YouTube-URLs.
-**Output:** Markdown-Wissensdokument in `docs/tools/` (kein rohes Transkript, sondern strukturiert aufbereitetes Wissen).
+**Output:** Markdown-Wissensdokument in `"Verein Digitale Bildung und Medienkompetenzen"/50-Technik/tools/` (kein rohes Transkript, sondern strukturiert aufbereitetes Wissen).
 **Tool:** `tools/extract_video_captions.py`
 
 ---
@@ -27,7 +27,7 @@ python3 tools/extract_video_captions.py "https://www.youtube.com/watch?v=VIDEO_I
 python3 tools/extract_video_captions.py "https://www.youtube.com/watch?v=VIDEO_ID" --lang en
 
 # Batch — alle 24 Nate-Herk-Videos auf einmal
-python3 tools/extract_video_captions.py --batch docs/nate-herk-urls.txt --lang en
+python3 tools/extract_video_captions.py --batch "Verein Digitale Bildung und Medienkompetenzen"/30-Content-Studio/nate-herk-urls.txt --lang en
 ```
 
 Das Transkript landet in `.tmp/transcripts/<video_id>_<titel>.txt`.
@@ -36,7 +36,7 @@ Das Transkript landet in `.tmp/transcripts/<video_id>_<titel>.txt`.
 
 ## Schritt 2: Wissensdokument erstellen
 
-Das rohe Transkript allein reicht nicht. Jedes Video braucht ein strukturiertes Dokument unter `docs/tools/`.
+Das rohe Transkript allein reicht nicht. Jedes Video braucht ein strukturiertes Dokument unter `"Verein Digitale Bildung und Medienkompetenzen"/50-Technik/tools/`.
 
 **Struktur eines Wissensdokuments:**
 
@@ -76,7 +76,7 @@ Warum ist dieses Video für das Projekt relevant? Welche konkreten Entscheidunge
 
 ## Schritt 3: Video-01 bis Video-07 neu erstellen
 
-Die bestehenden Dateien `docs/tools/video-01` bis `docs/tools/video-07` wurden ohne echte Transkripte erstellt. Vor dem Neuerstellen:
+Die bestehenden Dateien `"Verein Digitale Bildung und Medienkompetenzen"/50-Technik/tools/video-01` bis `"Verein Digitale Bildung und Medienkompetenzen"/50-Technik/tools/video-07` wurden ohne echte Transkripte erstellt. Vor dem Neuerstellen:
 
 1. Bestehende Datei lesen — was steht drin?
 2. YouTube-URL aus der Datei entnehmen

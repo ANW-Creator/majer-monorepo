@@ -146,20 +146,20 @@ Für YouTube, TikTok, alle Video-Plattformen.
 
 ## 6. Email-Struktur
 
-**Primär-Domain:** `digitale-bildung-berlin.de` (aktuell in Verwendung laut Onepager)
-**Zukunftsdomain:** `digitale-bildung.de` (noch nicht registriert — Kaufplan → session_state.md)
+**Domain:** `majer-bildung.de` (registriert 2026-06-03)
+**Website:** `www.majer-bildung.de`
 
-### Email-Adressen (Empfehlung)
+### Email-Adressen (aktiv)
 
-| Adresse | Zweck | Priorität |
+| Adresse | Zweck | Status |
 |---|---|---|
-| `vorstand@digitale-bildung-berlin.de` | Heinrichs persönliche Vereins-Adresse | Vorhanden, Prio 1 |
-| `info@digitale-bildung-berlin.de` | Allgemeine Anfragen, Webformular | Prio 2 |
-| `workshops@digitale-bildung-berlin.de` | Workshop-Buchungen und -Anfragen | Prio 2 |
-| `presse@digitale-bildung-berlin.de` | Medienanfragen | Prio 3 |
-| `foerderung@digitale-bildung-berlin.de` | Stiftungsanfragen, Förderkontakte | Prio 3 |
+| `vorstand@majer-bildung.de` | Heinrichs offizielle Vereinsadresse | Aktiv |
+| `schatzmeister@majer-bildung.de` | Finanzen, interne Kommunikation | Aktiv |
+| `info@majer-bildung.de` | Allgemeine Anfragen, Webformular | Einrichten wenn nötig |
+| `workshops@majer-bildung.de` | Workshop-Buchungen | Einrichten nach erstem Workshop |
+| `foerderung@majer-bildung.de` | Stiftungsanfragen, Förderkontakte | Einrichten vor erstem Antrag |
 
-**Email-Provider-Strategie:** Sobald Domain gesichert → Proton Mail for Business (~4€/Monat/Adresse) oder selbst-gehostet via n8n + SMTP (bereits geplant in Infra).
+**Email-Provider-Strategie:** Aktuell über Domain-Provider. Später: selbst-gehostet via n8n + SMTP auf VPS (bereits in Infra-Plan).
 
 ---
 

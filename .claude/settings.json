@@ -1,12 +1,27 @@
 {
   "enableAllProjectMcpServers": true,
+  "permissions": {
+    "allow": ["WebSearch", "WebFetch"]
+  },
   "hooks": {
+    "PreToolUse": [
+      {
+        "matcher": "Write|Edit",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3 -c \"import json,sys; d=json.load(sys.stdin); fp=d.get('tool_input',{}).get('file_path',''); r={}; r['hookSpecificOutput']={'hookEventName':'PreToolUse','additionalContext':'PFLICHT-CHECK apps/verein: (1) Vault/50-Technik/website-plan.md gelesen? (2) Vault/10-Verein/brand-identity.md gelesen? (3) Vault/10-Verein/dsgvo-checkliste.md gelesen? (4) Hat Heinrich diese Aenderung explizit genehmigt (HITL)? (5) Skill frontend-design aktiv? — Wenn NEIN zu einem Punkt: STOPP und zuerst lesen. Vault = Ordner Verein Digitale Bildung und Medienkompetenzen/'}; print(json.dumps(r)) if 'apps/verein' in fp else None\" 2>/dev/null || true",
+            "timeout": 5
+          }
+        ]
+      }
+    ],
     "Stop": [
       {
         "hooks": [
           {
             "type": "command",
-            "command": "echo '{\"systemMessage\": \"SESSION ENDE — Checkliste: (1) docs/progress.md mit heutigem Datum und Ergebnis aktualisieren, (2) docs/session_state.md offene Punkte und naechsten Schritt eintragen, (3) Wurde totes Kapital abgearbeitet?\"}'",
+            "command": "echo '{\"systemMessage\": \"SESSION ENDE — Checkliste: (1) Vault/50-Technik/progress.md mit heutigem Datum und Ergebnis aktualisieren, (2) Vault/50-Technik/session_state.md offene Punkte und naechsten Schritt eintragen, (3) Wurde totes Kapital abgearbeitet? Vault = Ordner Verein Digitale Bildung und Medienkompetenzen/\"}'",
             "timeout": 5
           }
         ]
@@ -18,7 +33,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "jq -r '.tool_input.file_path // empty' 2>/dev/null | grep -E '\\.(ts|tsx|py|js)$' | { read -r f; [ -n \"$f\" ] && echo '{\"hookSpecificOutput\": {\"hookEventName\": \"PostToolUse\", \"additionalContext\": \"Quellcode-Datei geaendert. Wenn dies ein signifikanter Schritt ist: docs/progress.md Eintrag anlegen.\"}}'; } 2>/dev/null || true",
+            "command": "jq -r '.tool_input.file_path // empty' 2>/dev/null | grep -E '\\.(ts|tsx|py|js)$' | { read -r f; [ -n \"$f\" ] && echo '{\"hookSpecificOutput\": {\"hookEventName\": \"PostToolUse\", \"additionalContext\": \"Quellcode-Datei geaendert. Wenn dies ein signifikanter Schritt ist: Vault/50-Technik/progress.md Eintrag anlegen.\"}}'; } 2>/dev/null || true",
             "timeout": 5
           }
         ]

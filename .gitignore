@@ -4,6 +4,8 @@ CLAUDE.local.md
 
 # Dependencies
 node_modules/
+.venv/
+__pycache__/
 .pnp
 .pnp.js
 
@@ -94,6 +96,12 @@ majer-onepager.html
 
 # Temporäre Verarbeitungs-Dateien
 .tmp/
+
+# Obsidian — nur Vault-Inhalte tracken, keinen Editor-State
+**/.obsidian/workspace*.json
+**/.obsidian/cache/
+**/.obsidian/plugins/*/data.json
+**/.trash/
 
 # Persönliche Dateien innerhalb von json/ (nur Workflows tracken)
 json/*.pdf

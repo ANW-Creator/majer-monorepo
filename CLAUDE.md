@@ -1,9 +1,20 @@
 # CLAUDE.md — Projekt-Kontext für Claude Code
-<!-- Layer 1: Immer geladen. Kurz halten. Details in docs/ und SKILL.md -->
+<!-- Layer 1: Immer geladen. Kurz halten. Details im Vault und SKILL.md -->
 
 ## Was ist dieses Projekt?
 Monorepo für den gemeinnützigen Verein **MAJER Digitale Bildung & Medienkompetenzen e.V.**
 Zwei Apps: `verein` (öffentliche Website + Member Portal) und `nova` (interne Tools).
+
+## Wissens-Vault (Obsidian) — Single Source of Truth
+Alles Wissen liegt im Obsidian-Vault: `Verein Digitale Bildung und Medienkompetenzen/`
+(Kurzform in diesem Dokument: **Vault/**). `docs/` ist migriert und leer (siehe docs/README.md).
+
+**Regel:** Nicht massenhaft Dateien in den Kontext laden. Stattdessen:
+1. `Vault/00-Index/Home.md` lesen (Index aller Bereiche)
+2. Gezielt EINE relevante Datei öffnen
+3. Neues Wissen als Note in den passenden Bereich schreiben (`90-Inbox/` wenn unklar)
+
+Bereiche: `10-Verein/` (Recht, Förderung, Brand) · `20-Curriculum/` (30 Workshops, 5 Säulen) · `30-Content-Studio/` (Social Media) · `40-Vorbilder/` (DLP-Analysen) · `50-Technik/` (Architektur, session_state, progress)
 
 ## Stack
 - **pnpm 10.33.3** + **Turborepo** (Monorepo)
@@ -44,10 +55,10 @@ Switch: Modal beim ersten Besuch, Cookie-Persistenz
 - Monorepo-Scaffold: ✅
 - Foundational Docs (SKILL.md, session_state, progress, system_architecture): ✅
 - Infra-Files (docker-compose, traefik.yml): ✅
-- Brand Identity: ✅ (docs/brand-identity.md)
-- 1000-Fragen-Konzept: ✅ (docs/1000-fragen.md, 30 Seed-Fragen)
-- n8n Workflow-Katalog: ✅ (docs/n8n-workflow-library.md)
-- Nate Herk Video-Bibliothek: ✅ (24/24 Wissensdokumente, docs/tools/)
+- Brand Identity: ✅ (Vault/10-Verein/brand-identity.md)
+- 1000-Fragen-Konzept: ✅ (Vault/20-Curriculum/1000-fragen.md, 30 Seed-Fragen)
+- n8n Workflow-Katalog: ✅ (Vault/50-Technik/n8n-workflow-library.md)
+- Nate Herk Video-Bibliothek: ✅ (28 Wissensdokumente, Vault/50-Technik/tools/)
 - Video-Transkriptions-Pipeline: ✅ (tools/extract_video_captions.py)
 - Self-Checking Hooks: ✅ (.claude/settings.json)
 - apps/verein MVP (7 Seiten, Persona-System, Brand): ✅ — noch nicht visuell getestet
@@ -57,11 +68,12 @@ Switch: Modal beim ersten Besuch, Cookie-Persistenz
 - Self-Audit Skill + Wöchentlicher Health-Check Cron: 🔲
 
 ## Wo mehr steht
+- `Vault/00-Index/Home.md` — **Einstiegspunkt, Index aller Wissensbereiche**
 - `context/current-priorities.md` — geordnete P0/P1/P2/P3 Aufgabenliste
-- `docs/masterplan-200.md` — vollständiger Masterplan (200 Schritte, 12 Phasen)
-- `docs/session_state.md` — aktueller Stand + Decision Log
-- `docs/website-plan.md` — Website-Anforderungen
-- `docs/system_architecture.md` — Infra-Diagramm
-- `docs/brand-identity.md` — Farben, Typo, Logo, Email, Stempel
-- `docs/nate-herk-video-library.md` — 24 Video-Wissensdokumente
+- `Vault/10-Verein/masterplan-200.md` — vollständiger Masterplan (200 Schritte, 12 Phasen)
+- `Vault/50-Technik/session_state.md` — aktueller Stand + Decision Log
+- `Vault/50-Technik/website-plan.md` — Website-Anforderungen
+- `Vault/50-Technik/system_architecture.md` — Infra-Diagramm
+- `Vault/10-Verein/brand-identity.md` — Farben, Typo, Logo, Email, Stempel
+- `Vault/30-Content-Studio/nate-herk-video-library.md` — Video-Wissensdokumente
 - `~/.claude/skills/majer-tech-architect/SKILL.md` — operative Regeln §1–§10

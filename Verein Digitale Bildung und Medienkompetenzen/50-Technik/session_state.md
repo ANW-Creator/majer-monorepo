@@ -9,22 +9,35 @@
 
 ## Current State
 
-**Last updated:** 2026-05-08 by Claude (Session: Docs-Cleanup + Video-Bibliothek)
-**Active branch:** `main`
-**Active app:** `apps/verein` @ `/Users/heinrich/dev/majer-monorepo/apps/verein`
-**Active milestone:** Phase 0 komplett (Steps 1–9) → nächste: apps/verein visuell testen + VPS-Deployment
+**Last updated:** 2026-06-11 by Claude (Session: Obsidian-Migration + Media-Ingest + Slideshow-Pipeline)
+**Active branch:** `main` (389 uncommittete Änderungen im Working Tree — Migration noch nicht committet)
+**Active systems:** Vault (Single Source of Truth) + `tools/jarvis/` + `tools/media_ingest.py`
+**Active milestone:** Website-Demo "Supermarkt" muss in Kürze stehen — Prompt liegt bereit
 
 ### Active Work
-Phase 0 des Masterplans abgeschlossen: Alle 24 Nate Herk Videos transkribiert und dokumentiert, n8n-Katalog erstellt, Hooks eingerichtet, masterplan-100.md gelöscht. Einzige offene Phase-0-Items: Steps 10–15 (FIDT-Business, Philosophische Grundlagen, Self-Audit Skill, Wöchentlicher Cron — alle low-effort, parallel machbar).
+Vault im Monorepo ist jetzt Single Source of Truth (docs/ vollständig migriert, Referenzen in
+CLAUDE.md/Hooks/Skills/Workflows umgestellt, jarvis liest neuen Vault). Media-Ingest-Pipeline
+(yt-dlp, volle Analyse nach 40-Vorbilder/) gebaut + getestet. Canva-Slideshow-Pipeline verifiziert
+(replace_text-Pflicht für exakten Wortlaut — KI-Generierung verstümmelt Text). Zwei fertige
+Prompts in 20-Curriculum/: Website-Supermarkt (mit Demo-Schnitt, Recht, Finanzen) und
+30-Workshops-Überarbeitung.
 
-**Nächste konkrete Aufgabe:** `pnpm dev` in `apps/verein` → visuell im Browser testen. Die Website wurde noch nie geöffnet. Erst nach visuellem Test: VPS SSH-Inspektion, dann Deployment.
+**Nächste konkrete Aufgabe:**
+1. Migration committen (ein sauberer Commit nur für die Vault-Migration, getrennt von den apps/verein-Änderungen)
+2. `prompt-website-supermarkt.md` in neue Session → Block 1 (Demo-Schnitt) planen + bauen
+3. Ersten echten TikTok/Insta-Link durch media_ingest schicken (Echttest)
 
 ### Open Issues
-- apps/verein wurde nie visuell getestet — Persona-Modal, Nav, alle 7 Seiten im Browser prüfen
-- AVV-Status mit Hostinger noch zu prüfen / dokumentieren
-- Cloudflare DNS für nova-tive.com noch nicht auf VPS-IP gesetzt
-- Domain `digitale-bildung.de` noch nicht registriert (Kauf geplant)
-- VPS Proxy-Status unbekannt — SSH-Inspektion (`docker ps`, `ss -tlnp`) vor Traefik-Deployment
+- **apps/verein: Impressum + Datenschutz + 5 weitere Seiten sind im Working Tree GELÖSCHT (uncommitted `D`)** — vor Demo klären: gewollt (Redesign) oder wiederherstellen? Ohne Impressum/Datenschutz kein Launch (Pflichtseiten)
+- 389 uncommittete Änderungen auf main — Commit-Hygiene herstellen bevor weitergebaut wird
+- Step 1 (BLOCKER YT Agent): SSH auf VPS root@187.127.70.15 → Logs → Root Cause zero_rules
+- LaunchAgent nicht aktiviert (manuell nach Test)
+- apps/verein nie visuell getestet (offen seit 2026-05-08)
+- AVV-Status mit Hostinger ausstehend (Recht!)
+- Cloudflare DNS für nova-tive.com noch nicht auf VPS-IP
+- TikTok/Insta-Echttest media_ingest ausstehend (Instagram braucht ggf. --cookies-browser chrome)
+- faster-whisper nicht installiert — Videos ohne Captions bekommen kein Transkript (optional: pip3 install faster-whisper)
+
 
 ### Stack Snapshot
 <!-- Pin current versions of critical dependencies. Update on every upgrade. -->
@@ -80,6 +93,30 @@ Schema:
 **Reversibility:** trivial | moderate | hard
 **DSGVO impact:** none | yes (describe)
 -->
+
+### 2026-06-05 — Jarvis Scheduler: APScheduler BackgroundScheduler (statt threading.Thread)
+**Context:** scheduler.py verwendete `threading.Thread + time.sleep(3600)`. Morning Briefing (Step 19) und /api/state (Job-Metadaten für Step 7) sind damit nicht implementierbar. APScheduler war bereits in requirements.txt vorhanden, aber ungenutzt.
+**Options considered:**
+1. threading.Thread erweitern — time-based scheduling nachbauen, fragil und nicht serialisierbar
+2. **APScheduler BackgroundScheduler** — gewählt: CronTrigger, IntervalTrigger, get_jobs(), max_instances, Timezone-Support
+3. asyncio-basierter Scheduler — würde komplette async-Migration von Tool-Dispatch erfordern
+**Decision:** APScheduler BackgroundScheduler mit inject_push() Dependency Injection.
+**Rationale:** Bereits in requirements.txt, thread-safe mit FastAPI, gibt serialisierbare Job-Metadaten zurück, unterstützt CronTrigger für 07:30-Briefing, max_instances=1 verhindert Job-Overlap bei langsamem Health-Check.
+**Consequences:** scheduler.py ist jetzt eine eigenständige Komponente mit klarer API (start, get_jobs_info, inject_push). server.py ist der Orchestrator. Keine zirkulären Imports.
+**Reversibility:** moderate
+**DSGVO impact:** none
+
+### 2026-06-05 — SSE-Architektur: asyncio.Queue per Client + /tts Endpoint
+**Context:** Proaktive Nachrichten (Scheduler→Browser) erfordern Server-Push. Design-Entscheidung: SSE vs. WebSockets vs. Polling.
+**Options considered:**
+1. Polling — hohe Last, schlechte Latenz
+2. WebSockets — bidirektional, aber /speak ist bereits der Sprach-Kanal; zwei konkurrierende Kanäle
+3. **SSE (EventSource)** — gewählt: unidirektional, auto-reconnect, natürlich in FastAPI StreamingResponse
+**Decision:** SSE mit asyncio.Queue pro Client, call_soon_threadsafe für Scheduler-Thread, separater POST /tts Endpoint für Audio-Abruf.
+**Rationale:** Trennung von POST /push (Broadcast) und POST /tts (Audio-only) bricht den SSE→push→SSE Infinite Loop, der bei naiver Implementierung entstanden wäre.
+**Consequences:** Zwei Requests pro proaktiver Nachricht im Browser (SSE event + /tts). Akzeptabler Kompromiss gegenüber Audio-Bytes in SSE-Events.
+**Reversibility:** trivial
+**DSGVO impact:** none
 
 ### 2026-05-07 — Brand-Richtung: Papier/Intellektuell (#1a3d4d)
 **Context:** Repo enthielt zwei konkurrierende visuelle Identitäten: index.html (Gold #c9a84c auf Dunkel) und die 4 Briefing-Dokumente (Blau-Grün #1a3d4d auf warmem Papier). Entscheidung war notwendig.
@@ -176,3 +213,13 @@ Schema:
 **Consequences:** Skill-Description ist bewusst pushy formuliert, um Untertriggering zu verhindern. Content-Arbeit (Leitfäden, Outreach) bleibt außerhalb dieses Skills — eigenständig zu halten.
 **Reversibility:** trivial (Skill-Description anpassen)
 **DSGVO impact:** none
+
+### 2026-06-11 — Vault = Single Source of Truth
+**Entscheidung:** Obsidian-Vault im Monorepo (`Verein Digitale Bildung und Medienkompetenzen/`) ersetzt docs/ vollständig (Migration, nicht Indexierung). Claude schlägt im Vault nach statt Kontext zu fluten (Regel in CLAUDE.md).
+**Alternativen:** Indexieren (verworfen: Drift-Risiko), Hybrid (verworfen: zwei Wahrheiten).
+
+### 2026-06-11 — DLP-Ingest = volle Analyse
+**Entscheidung:** Jeder Insta/TikTok/YouTube-Link → Download + Transkript + Analyse-Note (Hook/Format/CTA/Mechanik) in 40-Vorbilder/. Skill media-ingest, Tool tools/media_ingest.py. Downloads nur private Analyse (Urheberrecht), keine Re-Posts.
+
+### 2026-06-11 — Slideshows via Canva MCP, Wortlaut nur per replace_text
+**Entscheidung:** Canva MCP ist Produktionsweg (Heinrichs Wahl). Verifizierter Befund: generate-design erfindet Text — exakter Wortlaut MUSS per Editing-Transaction (replace_text) gesetzt werden. Plan B dokumentiert: HTML+Playwright. Doku: 50-Technik/slideshow-video-pipeline.md.
