@@ -1,0 +1,33 @@
+agents:
+  - id: monet
+    name: "Dr. Monet"
+    role: "Finanz & Förderung"
+    description: "Überwacht Förderrichtlinien, bereitet Anträge vor, analysiert Finanzdaten"
+    autonomy_level: 1
+    model: "claude-sonnet-4-6"
+    budget_limit_eur: 50
+    n8n_workflow_id: ""
+    status: standby
+    last_heartbeat: null
+
+  - id: content-kai
+    name: "Content-KAI"
+    role: "Bildung & Content"
+    description: "Erstellt Skripte, Workshop-Materialien und Social-Media-Content"
+    autonomy_level: 2
+    model: "claude-sonnet-4-6"
+    budget_limit_eur: 0
+    n8n_workflow_id: ""
+    status: standby
+    last_heartbeat: null
+
+  - id: data-guard
+    name: "Data-Guard"
+    role: "Technik & DSGVO"
+    description: "Überwacht Datenströme, DSGVO-Compliance, System-Health"
+    autonomy_level: 3
+    model: "claude-haiku-4-5-20251001"
+    budget_limit_eur: 0
+    n8n_workflow_id: ""
+    status: active
+    last_heartbeat: null

@@ -1,0 +1,796 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MAJER Brand Guide — Digitale Bildung & Medienkompetenzen e.V.</title>
+<link href="https://fonts.googleapis.com/css2?family=Crimson+Pro:ital,wght@0,300;0,400;0,500;0,600;1,400&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --akzent: #1a3d4d;
+    --papier: #fdfcf8;
+    --tinte: #1a1a1a;
+    --tinte-mittel: #2c2c2c;
+    --tinte-soft: #6b6b6b;
+    --trennlinie: #d4d0c8;
+    --screen-bg: #e8e6e0;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    font-weight: 300;
+    font-size: 14px;
+    line-height: 1.7;
+    color: var(--tinte);
+    background: var(--screen-bg);
+  }
+
+  .page {
+    max-width: 860px;
+    margin: 40px auto;
+    background: var(--papier);
+    padding: 56px 64px;
+  }
+
+  /* Header */
+  .brand-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    padding-bottom: 24px;
+    border-bottom: 0.5px solid var(--trennlinie);
+    margin-bottom: 48px;
+  }
+
+  .brand-wordmark {
+    font-family: 'Crimson Pro', serif;
+    font-weight: 500;
+    font-size: 32px;
+    letter-spacing: -0.5px;
+    color: var(--akzent);
+    line-height: 1;
+  }
+
+  .brand-subtitle {
+    font-family: 'DM Sans', sans-serif;
+    font-weight: 300;
+    font-size: 11px;
+    color: var(--tinte-soft);
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    margin-top: 6px;
+  }
+
+  .brand-meta {
+    text-align: right;
+    font-size: 11px;
+    color: var(--tinte-soft);
+    line-height: 1.6;
+  }
+
+  /* Section structure */
+  .section {
+    margin-bottom: 52px;
+  }
+
+  .section-label {
+    font-family: 'DM Sans', sans-serif;
+    font-weight: 500;
+    font-size: 10px;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--akzent);
+    margin-bottom: 20px;
+    padding-bottom: 8px;
+    border-bottom: 1px solid var(--trennlinie);
+  }
+
+  h2 {
+    font-family: 'Crimson Pro', serif;
+    font-weight: 500;
+    font-size: 22px;
+    letter-spacing: -0.3px;
+    color: var(--tinte);
+    margin-bottom: 16px;
+  }
+
+  p {
+    color: var(--tinte-mittel);
+    margin-bottom: 12px;
+  }
+
+  /* Color swatches */
+  .color-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
+    gap: 12px;
+    margin-bottom: 24px;
+  }
+
+  .swatch {
+    border: 1px solid var(--trennlinie);
+  }
+
+  .swatch-block {
+    height: 60px;
+    width: 100%;
+  }
+
+  .swatch-info {
+    padding: 8px 10px;
+    background: white;
+  }
+
+  .swatch-name {
+    font-size: 11px;
+    font-weight: 500;
+    color: var(--tinte);
+    display: block;
+  }
+
+  .swatch-hex {
+    font-family: 'DM Sans', monospace;
+    font-size: 10px;
+    color: var(--tinte-soft);
+    letter-spacing: 0.05em;
+  }
+
+  /* Logo area */
+  .logo-demo {
+    border: 1px solid var(--trennlinie);
+    padding: 40px;
+    text-align: center;
+    margin-bottom: 16px;
+  }
+
+  .logo-demo-dark {
+    background: var(--akzent);
+  }
+
+  .logo-full {
+    font-family: 'Crimson Pro', serif;
+    font-weight: 500;
+    font-size: 36px;
+    letter-spacing: -0.5px;
+    color: var(--akzent);
+    line-height: 1.1;
+    display: block;
+  }
+
+  .logo-sub {
+    font-family: 'DM Sans', sans-serif;
+    font-weight: 300;
+    font-size: 11px;
+    color: var(--tinte-soft);
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    display: block;
+    margin-top: 4px;
+  }
+
+  .logo-rule {
+    width: 200px;
+    height: 0.5px;
+    background: var(--trennlinie);
+    margin: 10px auto;
+  }
+
+  .logo-city {
+    font-family: 'DM Sans', sans-serif;
+    font-weight: 300;
+    font-size: 10px;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--tinte-soft);
+    display: block;
+  }
+
+  .logo-full-inv {
+    color: var(--papier);
+  }
+
+  .logo-sub-inv {
+    color: rgba(253,252,248,0.6);
+  }
+
+  .logo-rule-inv {
+    background: rgba(253,252,248,0.3);
+  }
+
+  .logo-city-inv {
+    color: rgba(253,252,248,0.5);
+  }
+
+  .logo-variants {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+  }
+
+  .logo-caption {
+    font-size: 11px;
+    color: var(--tinte-soft);
+    text-align: center;
+    margin-top: 8px;
+  }
+
+  /* Typography specimens */
+  .type-row {
+    padding: 16px 0;
+    border-bottom: 0.5px solid var(--trennlinie);
+    display: grid;
+    grid-template-columns: 120px 1fr;
+    gap: 16px;
+    align-items: baseline;
+  }
+
+  .type-meta {
+    font-size: 10px;
+    color: var(--tinte-soft);
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    line-height: 1.5;
+  }
+
+  /* Usage table */
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 12.5px;
+  }
+
+  th {
+    font-family: 'DM Sans', sans-serif;
+    font-weight: 500;
+    font-size: 10px;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--tinte-soft);
+    text-align: left;
+    padding: 8px 12px;
+    border-bottom: 1px solid var(--trennlinie);
+    background: white;
+  }
+
+  td {
+    padding: 10px 12px;
+    border-bottom: 0.5px solid var(--trennlinie);
+    vertical-align: top;
+    color: var(--tinte-mittel);
+    line-height: 1.55;
+  }
+
+  td:first-child {
+    font-weight: 500;
+    color: var(--tinte);
+    white-space: nowrap;
+  }
+
+  tr:last-child td {
+    border-bottom: none;
+  }
+
+  /* Signature block */
+  .sig-block {
+    background: white;
+    border: 1px solid var(--trennlinie);
+    padding: 20px 24px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 12.5px;
+    line-height: 1.65;
+    color: var(--tinte-mittel);
+  }
+
+  .sig-name {
+    font-weight: 500;
+    color: var(--tinte);
+  }
+
+  .sig-divider {
+    border: none;
+    border-top: 0.5px solid var(--trennlinie);
+    margin: 10px 0;
+  }
+
+  .sig-disclaimer {
+    font-size: 10px;
+    color: var(--tinte-soft);
+    line-height: 1.55;
+    font-style: italic;
+  }
+
+  /* Voice pillars */
+  .voice-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+  }
+
+  .voice-card {
+    border: 1px solid var(--trennlinie);
+    padding: 20px;
+  }
+
+  .voice-card-title {
+    font-family: 'DM Sans', sans-serif;
+    font-weight: 500;
+    font-size: 11px;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--akzent);
+    margin-bottom: 8px;
+  }
+
+  .voice-card p {
+    font-size: 12.5px;
+    color: var(--tinte-mittel);
+    margin: 0;
+    line-height: 1.6;
+  }
+
+  /* Persona colors */
+  .persona-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 12px;
+  }
+
+  .persona-card {
+    border: 1px solid var(--trennlinie);
+    overflow: hidden;
+  }
+
+  .persona-bar {
+    height: 6px;
+  }
+
+  .persona-body {
+    padding: 12px;
+  }
+
+  .persona-name {
+    font-weight: 500;
+    font-size: 12px;
+    color: var(--tinte);
+  }
+
+  .persona-color {
+    font-family: monospace;
+    font-size: 10px;
+    color: var(--tinte-soft);
+  }
+
+  /* Document example */
+  .doc-example {
+    border: 1px solid var(--trennlinie);
+    overflow: hidden;
+  }
+
+  .doc-header {
+    display: flex;
+    justify-content: space-between;
+    padding: 16px 20px;
+    border-bottom: 0.5px solid var(--trennlinie);
+    background: white;
+  }
+
+  .doc-header-org {
+    font-family: 'Crimson Pro', serif;
+    font-size: 16px;
+    font-weight: 500;
+    color: var(--akzent);
+  }
+
+  .doc-header-meta {
+    font-size: 10px;
+    color: var(--tinte-soft);
+    text-align: right;
+    line-height: 1.6;
+  }
+
+  .doc-body {
+    padding: 20px;
+    background: var(--papier);
+  }
+
+  .doc-title {
+    font-family: 'Crimson Pro', serif;
+    font-size: 20px;
+    font-weight: 500;
+    color: var(--tinte);
+    margin-bottom: 4px;
+    letter-spacing: -0.3px;
+  }
+
+  .doc-subtitle {
+    font-size: 11px;
+    color: var(--tinte-soft);
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    margin-bottom: 16px;
+  }
+
+  .doc-text {
+    font-size: 12.5px;
+    line-height: 1.7;
+    color: var(--tinte-mittel);
+  }
+
+  .doc-footer {
+    display: flex;
+    justify-content: space-between;
+    padding: 12px 20px;
+    border-top: 0.5px solid var(--trennlinie);
+    background: white;
+    font-size: 10px;
+    color: var(--tinte-soft);
+  }
+
+  /* Stempel */
+  .stempel {
+    display: inline-block;
+    border: 2px solid var(--tinte);
+    padding: 14px 20px;
+    text-align: center;
+    font-family: 'DM Sans', sans-serif;
+    line-height: 1.5;
+  }
+
+  .stempel-name {
+    font-weight: 500;
+    font-size: 13px;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--tinte);
+  }
+
+  .stempel-sub {
+    font-size: 10px;
+    color: var(--tinte-mittel);
+    letter-spacing: 0.06em;
+  }
+
+  .stempel-rule {
+    width: 100%;
+    height: 0.5px;
+    background: var(--tinte);
+    margin: 6px 0;
+  }
+
+  .stempel-city {
+    font-size: 9px;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: var(--tinte-soft);
+  }
+
+  /* Print */
+  @media print {
+    body { background: white; }
+    .page { margin: 0; padding: 26mm 28mm 22mm; max-width: none; box-shadow: none; }
+    .section { page-break-inside: avoid; }
+  }
+</style>
+</head>
+<body>
+<div class="page">
+
+  <!-- Header -->
+  <div class="brand-header">
+    <div>
+      <span class="brand-wordmark">MAJER</span>
+      <span class="brand-subtitle">Digitale Bildung &amp; Medienkompetenzen e.V.</span>
+    </div>
+    <div class="brand-meta">
+      Brand Guide v1.0<br>
+      Stand: Juni 2026<br>
+      majer-bildung.de
+    </div>
+  </div>
+
+  <!-- Leitsatz -->
+  <div class="section">
+    <div class="section-label">Identität</div>
+    <h2>Ernst gemeint. Zugänglich. Tiefgründig.</h2>
+    <p>MAJER ist ein Berliner Bildungsverein, der junge Menschen zu mündigen Akteuren in der digitalen Welt macht. Die Brand verkörpert das: nicht hip, nicht korporat, nicht akademisch abweisend. Referenz: ein handgeschriebener Brief auf gutem Papier — oder eine Berliner Bildungseinrichtung, die man respektiert, weil sie weiß was sie tut.</p>
+  </div>
+
+  <!-- Farben -->
+  <div class="section">
+    <div class="section-label">Farbsystem — Primäre Farben</div>
+    <div class="color-grid">
+      <div class="swatch">
+        <div class="swatch-block" style="background:#1a3d4d;"></div>
+        <div class="swatch-info">
+          <span class="swatch-name">Akzent</span>
+          <span class="swatch-hex">#1a3d4d</span>
+        </div>
+      </div>
+      <div class="swatch">
+        <div class="swatch-block" style="background:#fdfcf8; border-bottom:1px solid #e5e0d8;"></div>
+        <div class="swatch-info">
+          <span class="swatch-name">Papier</span>
+          <span class="swatch-hex">#fdfcf8</span>
+        </div>
+      </div>
+      <div class="swatch">
+        <div class="swatch-block" style="background:#1a1a1a;"></div>
+        <div class="swatch-info">
+          <span class="swatch-name">Tinte</span>
+          <span class="swatch-hex">#1a1a1a</span>
+        </div>
+      </div>
+      <div class="swatch">
+        <div class="swatch-block" style="background:#2c2c2c;"></div>
+        <div class="swatch-info">
+          <span class="swatch-name">Tinte Mittel</span>
+          <span class="swatch-hex">#2c2c2c</span>
+        </div>
+      </div>
+      <div class="swatch">
+        <div class="swatch-block" style="background:#6b6b6b;"></div>
+        <div class="swatch-info">
+          <span class="swatch-name">Tinte Soft</span>
+          <span class="swatch-hex">#6b6b6b</span>
+        </div>
+      </div>
+      <div class="swatch">
+        <div class="swatch-block" style="background:#d4d0c8;"></div>
+        <div class="swatch-info">
+          <span class="swatch-name">Trennlinie</span>
+          <span class="swatch-hex">#d4d0c8</span>
+        </div>
+      </div>
+      <div class="swatch">
+        <div class="swatch-block" style="background:#e8e6e0;"></div>
+        <div class="swatch-info">
+          <span class="swatch-name">Screen-BG</span>
+          <span class="swatch-hex">#e8e6e0</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="section-label" style="margin-top:28px;">Persona-Akzente (nur Portal, nie öffentlich)</div>
+    <div class="persona-grid">
+      <div class="persona-card">
+        <div class="persona-bar" style="background:#3b82f6;"></div>
+        <div class="persona-body">
+          <div class="persona-name">Schüler</div>
+          <div class="persona-color">#3b82f6</div>
+        </div>
+      </div>
+      <div class="persona-card">
+        <div class="persona-bar" style="background:#8b5cf6;"></div>
+        <div class="persona-body">
+          <div class="persona-name">Student</div>
+          <div class="persona-color">#8b5cf6</div>
+        </div>
+      </div>
+      <div class="persona-card">
+        <div class="persona-bar" style="background:#14b8a6;"></div>
+        <div class="persona-body">
+          <div class="persona-name">Lehrer</div>
+          <div class="persona-color">#14b8a6</div>
+        </div>
+      </div>
+      <div class="persona-card">
+        <div class="persona-bar" style="background:#f59e0b;"></div>
+        <div class="persona-body">
+          <div class="persona-name">Förderer</div>
+          <div class="persona-color">#f59e0b</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Typografie -->
+  <div class="section">
+    <div class="section-label">Typografie</div>
+
+    <div class="type-row">
+      <div class="type-meta">Display<br>Crimson Pro 500<br>Überschriften</div>
+      <div style="font-family:'Crimson Pro',serif; font-weight:500; font-size:28px; letter-spacing:-0.4px; line-height:1.15; color:var(--tinte);">Digitale Bildung für Berlin</div>
+    </div>
+
+    <div class="type-row">
+      <div class="type-meta">Display Italic<br>Crimson Pro 400i<br>Zitate, Leitsprüche</div>
+      <div style="font-family:'Crimson Pro',serif; font-weight:400; font-style:italic; font-size:22px; color:var(--tinte-mittel);">"Wer Medien versteht, versteht die Welt."</div>
+    </div>
+
+    <div class="type-row">
+      <div class="type-meta">Body<br>DM Sans 300/400<br>Fließtext, UI</div>
+      <div style="font-family:'DM Sans',sans-serif; font-weight:300; font-size:14px; line-height:1.7; color:var(--tinte-mittel);">MAJER vermittelt Jugendlichen zwischen 14 und 22 Jahren die Fähigkeiten, digitale Medien kritisch zu lesen, zu gestalten und verantwortungsvoll einzusetzen. Wir arbeiten mit praxisnahen Methoden.</div>
+    </div>
+
+    <div class="type-row">
+      <div class="type-meta">Label / Eyebrow<br>DM Sans 500<br>Abschnittslabel</div>
+      <div style="font-family:'DM Sans',sans-serif; font-weight:500; font-size:10px; letter-spacing:0.18em; text-transform:uppercase; color:var(--akzent);">Kursprogramm 2026 — Berlin Mitte</div>
+    </div>
+
+    <div class="type-row">
+      <div class="type-meta">Caption<br>DM Sans 300<br>Metadaten</div>
+      <div style="font-family:'DM Sans',sans-serif; font-weight:300; font-size:11px; color:var(--tinte-soft);">Stand: Juni 2026 · MAJER Digitale Bildung & Medienkompetenzen e.V. (i.Gr.) · vorstand@majer-bildung.de</div>
+    </div>
+  </div>
+
+  <!-- Logo -->
+  <div class="section">
+    <div class="section-label">Logo</div>
+    <div class="logo-variants">
+      <div>
+        <div class="logo-demo">
+          <span class="logo-full">MAJER</span>
+          <span class="logo-sub">Digitale Bildung &amp; Medienkompetenzen</span>
+          <div class="logo-rule"></div>
+          <span class="logo-city">Berlin</span>
+        </div>
+        <div class="logo-caption">Vollform — Hell auf Papier</div>
+      </div>
+      <div>
+        <div class="logo-demo logo-demo-dark">
+          <span class="logo-full logo-full-inv">MAJER</span>
+          <span class="logo-sub logo-sub-inv">Digitale Bildung &amp; Medienkompetenzen</span>
+          <div class="logo-rule logo-rule-inv"></div>
+          <span class="logo-city logo-city-inv">Berlin</span>
+        </div>
+        <div class="logo-caption">Vollform — Hell auf Dunkel</div>
+      </div>
+    </div>
+
+    <p style="margin-top:16px; font-size:12.5px; color:var(--tinte-soft);">Logo-Dateien in Canva erstellen: Design ID DAHKrA6cXUk (Kandidat 4 — Serif + Dark Teal). Varianten exportieren: SVG + PNG transparent in je beiden Farbvarianten.</p>
+
+    <table style="margin-top:20px;">
+      <thead>
+        <tr>
+          <th>Variante</th>
+          <th>Format</th>
+          <th>Verwendung</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr><td>Vollform</td><td>SVG, PNG (transparent)</td><td>Website-Header, Briefkopf, Präsentationen</td></tr>
+        <tr><td>Kurzform</td><td>SVG, PNG</td><td>"MAJER" allein für Icon-Slot, Watermark</td></tr>
+        <tr><td>Stempel</td><td>SVG</td><td>Dokumente, Zertifikate, Mitgliedsausweise</td></tr>
+        <tr><td>Dunkel auf Hell</td><td>SVG, PNG</td><td>Standard — alle Druckdokumente</td></tr>
+        <tr><td>Hell auf Dunkel</td><td>SVG, PNG</td><td>Video-Outro, dunkle Präsentationsfolien</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <!-- Stempel -->
+  <div class="section">
+    <div class="section-label">Vereinsstempel</div>
+    <p style="margin-bottom:20px; font-size:12.5px; color:var(--tinte-soft);">Für offizielle Dokumente: Mitgliedsausweise, Zertifikate, Förderanträge. Schwarz-Weiß, scan-tauglich.</p>
+    <div style="display:flex; gap:32px; align-items:flex-start; flex-wrap:wrap;">
+      <div>
+        <div class="stempel">
+          <div class="stempel-name">MAJER e.V.</div>
+          <div class="stempel-sub">Digitale Bildung &amp;<br>Medienkompetenzen</div>
+          <div class="stempel-rule"></div>
+          <div class="stempel-city">Berlin · Gegr. 2026</div>
+        </div>
+        <div class="logo-caption" style="margin-top:10px;">Rechteckiger Stempel (Print + Digital)</div>
+      </div>
+      <div style="padding-top:8px;">
+        <p style="font-size:12px; color:var(--tinte-soft); max-width:260px; line-height:1.6;">Nach e.V.-Eintragung: Vereinsregisternummer (VR XXXXX) ergänzen. Format: <span style="font-weight:500;">VR XXXXX · AG Berlin-Charlottenburg</span></p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Dokument-Standards -->
+  <div class="section">
+    <div class="section-label">Dokument-Standards</div>
+    <p style="margin-bottom:20px; font-size:12.5px; color:var(--tinte-soft);">Alle offiziellen MAJER-Dokumente (Onepager, Briefings, Anträge) folgen diesem Layout.</p>
+
+    <div class="doc-example">
+      <div class="doc-header">
+        <div>
+          <div class="doc-header-org">MAJER</div>
+          <div style="font-size:10px; color:var(--tinte-soft); letter-spacing:0.06em; text-transform:uppercase; margin-top:2px;">Digitale Bildung &amp; Medienkompetenzen e.V.</div>
+        </div>
+        <div class="doc-header-meta">
+          Konzeptpapier<br>
+          Juni 2026
+        </div>
+      </div>
+      <div class="doc-body">
+        <div class="doc-title">Workshopformat: Algorithmen verstehen</div>
+        <div class="doc-subtitle">Medienkompetenz · 90 Minuten · Jugendzentren Berlin</div>
+        <div class="doc-text">Ein interaktives Workshop-Format für Jugendliche zwischen 14 und 18 Jahren. Keine Vorkenntnisse erforderlich. Die Teilnehmenden lernen, wie Empfehlungsalgorithmen auf Social-Media-Plattformen funktionieren — und wie sie die eigene Informationsbubble aktiv erweitern können.</div>
+      </div>
+      <div class="doc-footer">
+        <span>vorstand@majer-bildung.de · www.majer-bildung.de</span>
+        <span style="font-style:italic;">MAJER Digitale Bildung & Medienkompetenzen e.V. (i.Gr.)</span>
+      </div>
+    </div>
+
+    <table style="margin-top:20px;">
+      <thead>
+        <tr>
+          <th>Element</th>
+          <th>Wert</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr><td>Seiten-Padding (Print)</td><td>26mm oben/unten · 28mm links/rechts</td></tr>
+        <tr><td>Max-Breite (Screen)</td><td>720px</td></tr>
+        <tr><td>Fließtext-Größe</td><td>12–12.5px (Print) · 14–16px (Screen)</td></tr>
+        <tr><td>Zeilenabstand</td><td>1.65–1.75</td></tr>
+        <tr><td>Header-Linie</td><td>0.5px solid #d4d0c8 — Organisation links, Datum rechts</td></tr>
+        <tr><td>Footer-Linie</td><td>0.5px solid #d4d0c8 — Kontakt links, rechtl. Angaben rechts italic</td></tr>
+        <tr><td>Keine Farb-Flächen</td><td>Nur Akzent-Bordüre links bei Zitaten/Observationen</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <!-- Email-Signatur -->
+  <div class="section">
+    <div class="section-label">E-Mail-Signatur</div>
+    <p style="margin-bottom:16px; font-size:12.5px; color:var(--tinte-soft);">Absender immer: vorstand@majer-bildung.de — Signatur in allen ausgehenden E-Mails verwenden.</p>
+
+    <div class="sig-block">
+      <span class="sig-name">Heinrich Majer</span><br>
+      1. Vorsitzender<br>
+      <br>
+      MAJER Digitale Bildung &amp; Medienkompetenzen e.V.<br>
+      (in Gründung)<br>
+      <br>
+      E-Mail: vorstand@majer-bildung.de<br>
+      Web: www.majer-bildung.de
+      <hr class="sig-divider">
+      <p class="sig-disclaimer">Diese E-Mail und ihre Anhänge sind vertraulich und ausschließlich für den bezeichneten Empfänger bestimmt. Wenn Sie diese E-Mail irrtümlich erhalten haben, informieren Sie bitte umgehend den Absender und löschen Sie diese Nachricht.<br><br>
+      MAJER Digitale Bildung &amp; Medienkompetenzen e.V. ist ein gemeinnütziger Verein im Sinne des deutschen Vereinsrechts, derzeit in der Eintragungsphase am Amtsgericht Berlin-Charlottenburg.</p>
+    </div>
+
+    <p style="margin-top:12px; font-size:11px; color:var(--tinte-soft);">Kurzform (informell): Heinrich Majer | 1. Vorsitzender · MAJER Digitale Bildung &amp; Medienkompetenzen e.V. (i.Gr.) · vorstand@majer-bildung.de · www.majer-bildung.de</p>
+    <p style="font-size:11px; color:var(--tinte-soft);">Nach e.V.-Eintragung: "(in Gründung)" / "(i.Gr.)" entfernen, Vereinsregisternummer + Vereinssitz ergänzen.</p>
+  </div>
+
+  <!-- Voice & Tone -->
+  <div class="section">
+    <div class="section-label">Voice &amp; Tone</div>
+    <div class="voice-grid">
+      <div class="voice-card">
+        <div class="voice-card-title">Stiftungsantrag / Briefing</div>
+        <p>Präzise, sachlich, belegend. Jede Aussage trägt eine Funktion. Kein Füllwerk.</p>
+      </div>
+      <div class="voice-card">
+        <div class="voice-card-title">Video / Social Media</div>
+        <p>Direkt, persönlich. Erste Person Singular. Kein Lehrerton. Heinrichs Stimme.</p>
+      </div>
+      <div class="voice-card">
+        <div class="voice-card-title">Portal / Lernpfad</div>
+        <p>Ermutigend, schrittweise. Erste Person Plural ("Wir bei MAJER"). Kein Akademiker-Deutsch.</p>
+      </div>
+      <div class="voice-card">
+        <div class="voice-card-title">Presse / Externe</div>
+        <p>Knapp, belegt, no-nonsense. Berliner Nüchternheit — sagt was es meint.</p>
+      </div>
+    </div>
+
+    <table style="margin-top:20px;">
+      <thead>
+        <tr>
+          <th>MAJER klingt nie so</th>
+          <th>Warum nicht</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr><td>„disruptive", „next level", „game changer"</td><td>Startup-Slang, inhaltsleer</td></tr>
+        <tr><td>„Gemeinsam schaffen wir eine bessere Welt"</td><td>NGO-Pathos, unglaubwürdig</td></tr>
+        <tr><td>„Wie empirische Befunde zeigen…"</td><td>Akademisch-distanziert</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <!-- Footer -->
+  <div style="border-top:0.5px solid var(--trennlinie); padding-top:16px; display:flex; justify-content:space-between; font-size:10px; color:var(--tinte-soft);">
+    <span>vorstand@majer-bildung.de · www.majer-bildung.de</span>
+    <span style="font-style:italic;">MAJER Digitale Bildung &amp; Medienkompetenzen e.V. (i.Gr.) — Brand Guide v1.0, Juni 2026</span>
+  </div>
+
+</div>
+</body>
+</html>

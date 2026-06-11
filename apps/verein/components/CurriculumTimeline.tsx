@@ -26,9 +26,9 @@ export function CurriculumTimeline() {
       </motion.div>
 
       {STEPS.map((step, i) => (
-        <>
+        <div key={step.id} className="contents">
           {/* Connecting line */}
-          <div key={`line-${step.id}`} className="flex-1 mt-4 mx-3 overflow-hidden h-px">
+          <div className="flex-1 mt-4 mx-3 overflow-hidden h-px">
             <motion.div
               className={`h-full ${i === STEPS.length - 1 ? "bg-primary" : "bg-primary/30"}`}
               initial={{ scaleX: 0 }}
@@ -41,7 +41,6 @@ export function CurriculumTimeline() {
 
           {/* Step node */}
           <motion.div
-            key={step.id}
             className="flex flex-col items-center gap-3 shrink-0"
             initial={{ opacity: 0, y: 10 }}
             whileInView={{ opacity: 1, y: 0 }}
@@ -55,7 +54,7 @@ export function CurriculumTimeline() {
               {step.label}
             </span>
           </motion.div>
-        </>
+        </div>
       ))}
 
       {/* Final line to end */}

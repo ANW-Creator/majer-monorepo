@@ -1,8 +1,5 @@
 import type { Metadata } from "next";
 import { Crimson_Pro, DM_Sans } from "next/font/google";
-import { PersonaProvider } from "@/components/PersonaProvider";
-import { PersonaModal } from "@/components/PersonaModal";
-import { Nav } from "@/components/Nav";
 import "./globals.css";
 
 const crimsonPro = Crimson_Pro({
@@ -47,12 +44,8 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="de" className={`${crimsonPro.variable} ${dmSans.variable}`}>
-      <body className="min-h-full bg-paper text-ink antialiased font-sans">
-        <PersonaProvider>
-          <Nav />
-          <PersonaModal />
-          <main>{children}</main>
-        </PersonaProvider>
+      <body className="min-h-full text-ink antialiased font-sans">
+        {children}
       </body>
     </html>
   );

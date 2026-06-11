@@ -21,8 +21,8 @@ const WERTE = [
     text: "Keine Konzernfinanzierung. Keine EU-Regulation-Logik. Nur so können wir sagen, was wahr ist — auch wenn es unbequem ist.",
   },
   {
-    titel: "Open Source",
-    text: "30 Lernpfade unter CC BY-SA 4.0. Unser Wissen gehört allen. Wer es weitergibt, macht uns stärker.",
+    titel: "Open Content",
+    text: "Das gesamte Curriculum unter CC BY-SA 4.0 — 250 Fragen und wachsend. Wissen das allen gehört, das alle weitergeben dürfen.",
   },
 ];
 
@@ -102,9 +102,9 @@ export default function UeberUns() {
                 indem wir erklären.
               </p>
               <p className="font-sans text-[15px] text-muted leading-[1.85]">
-                Unser Ansatz ist einzigartig: Wir beginnen nicht mit Tools,
-                nicht mit Gesellschaftsanalyse, nicht mit Verboten. Wir
-                beginnen beim Menschen. Mit der Frage:{" "}
+                Unser Ansatz beginnt anders: Nicht mit Tools, nicht mit
+                Gesellschaftsanalyse, nicht mit Verboten. Wir beginnen beim
+                Menschen. Mit der Frage:{" "}
                 <em>Wer bist du, bevor du ein Werkzeug in die Hand nimmst?</em>
               </p>
               <p className="font-sans text-[15px] text-ink font-medium leading-[1.85]">
@@ -191,15 +191,59 @@ export default function UeberUns() {
           </div>
           <div className="mt-10 md:mt-0 border-l border-divider pl-8 md:pl-10 space-y-5">
             <p className="font-sans text-[15px] text-muted leading-[1.85]">
-              Die Idee hinter MAJER entstand aus einer einfachen Beobachtung:
-              Digitale Bildung in Deutschland erklärt entweder Gefahren oder
-              Werkzeuge — aber niemand fragt zuerst, wer der Mensch ist, der
-              damit umgehen soll.
+              Heinrich Majer gründete MAJER 2026 in Berlin. Aus
+              politischem Bildungsengagement, praktischer Selbstständigkeit
+              und der Auseinandersetzung mit Eric Bernes Transaktionsanalyse
+              entstand eine Frage: Warum beginnt keine Bildungsorganisation
+              mit dem Menschen, bevor sie Werkzeuge erklärt?
             </p>
             <p className="font-sans text-[15px] text-muted leading-[1.85]">
-              MAJER füllt diese Lücke. Mit einem Konzept, das skalierbar,
-              unabhängig und radikal ehrlich ist.
+              MAJER ist die Antwort. Ein Verein in Gründung, unabhängig
+              finanziert, mit einem Curriculum das offen lizenziert ist und
+              niemandem gehört.
             </p>
+          </div>
+        </div>
+      </section>
+
+      {/* ─── PRESSE ─────────────────────────────────────── */}
+      <section className="border-y border-divider">
+        <div className="max-w-5xl mx-auto px-6 py-16">
+          <p className="font-sans text-[10px] tracking-[0.3em] text-muted uppercase mb-8">
+            Für Medien & Öffentlichkeit
+          </p>
+          <div className="md:grid md:grid-cols-[1fr_1.6fr] md:gap-20 items-start">
+            <div className="space-y-3">
+              <div className="font-display font-light text-ink leading-tight" style={{ fontSize: "clamp(1.5rem, 3vw, 2.25rem)", letterSpacing: "-0.02em" }}>
+                Pressekontakt
+              </div>
+              <a
+                href="mailto:presse@digitale-bildung-berlin.de"
+                className="block font-sans text-sm text-primary hover:text-primary/70 transition-colors mt-4"
+              >
+                presse@digitale-bildung-berlin.de
+              </a>
+            </div>
+            <div className="mt-8 md:mt-0 border-l border-divider pl-8 md:pl-10">
+              <dl className="space-y-4">
+                {[
+                  { label: "Vollständiger Name", value: "MAJER Digitale Bildung & Medienkompetenz e.V. i.G." },
+                  { label: "Status", value: "Vereinsgründung läuft (i.G.) · Berlin, 2026" },
+                  { label: "Vorstand", value: "Heinrich Majer (§26 BGB)" },
+                  { label: "Mission", value: "Digitale Mündigkeit durch die Reihenfolge: Selbst kennen → Welt verstehen → Werkzeuge nutzen" },
+                  { label: "Curriculum", value: "250 Fragen, CC BY-SA 4.0, öffentlich zugänglich" },
+                ].map((row) => (
+                  <div key={row.label} className="flex flex-col sm:flex-row sm:gap-6">
+                    <dt className="font-sans text-[10px] tracking-[0.2em] text-muted uppercase shrink-0 sm:w-36 pt-0.5">
+                      {row.label}
+                    </dt>
+                    <dd className="font-sans text-sm text-ink leading-relaxed mt-0.5 sm:mt-0">
+                      {row.value}
+                    </dd>
+                  </div>
+                ))}
+              </dl>
+            </div>
           </div>
         </div>
       </section>

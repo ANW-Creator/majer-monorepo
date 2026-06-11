@@ -10,26 +10,26 @@ export const metadata: Metadata = {
 const MITGLIED_ARTEN = [
   {
     art: "Fördermitglied",
-    beitrag: "ab 5 €",
-    periode: "pro Monat",
+    beitrag: "Kostenlos",
+    periode: "keine Beiträge",
     farbe: "#f59e0b",
     punkte: [
-      "Unterstützt unsere Workshops in Berlin",
+      "Unterstützt die Mission ohne aktive Mitarbeit",
       "Zugang zu Mitglieder-Updates",
-      "Recht auf Mitgliederversammlung",
-      "Spendenquittung (nach Gemeinnützigkeitsanerkennung)",
+      "Stimmrecht auf der Mitgliederversammlung",
+      "Spendenquittung nach Gemeinnützigkeitsanerkennung",
     ],
   },
   {
     art: "Aktives Mitglied",
-    beitrag: "ab 10 €",
-    periode: "pro Monat",
+    beitrag: "Kostenlos",
+    periode: "keine Beiträge",
     farbe: "#1a3d4d",
     featured: true,
     punkte: [
       "Alles aus Fördermitglied",
       "Mitwirkung an Inhalten & Workshops",
-      "Stimmrecht auf Mitgliederversammlung",
+      "Stimmrecht auf der Mitgliederversammlung",
       "Zugang zu internen Arbeitsgruppen",
     ],
   },
@@ -74,12 +74,13 @@ export default function Mitmachen() {
 
       {/* ─── STATUS-HINWEIS ──────────────────────────────── */}
       <div className="max-w-5xl mx-auto px-6 mb-16">
-        <div className="border-l-2 border-amber-400 bg-amber-50/60 pl-5 py-4 pr-5">
-          <p className="font-sans text-[13px] text-amber-900 leading-[1.7]">
-            <span className="font-medium">Vereinsgründung läuft:</span> MAJER
-            befindet sich aktuell in der Gründungsphase (e.V. i.G.).
-            Mitgliedsanträge werden bereits entgegengenommen.
-            Spendenquittungen folgen nach offizieller
+        <div className="border-l-2 border-primary/40 bg-surface pl-5 py-4 pr-5">
+          <p className="font-sans text-[13px] text-muted leading-[1.7]">
+            <span className="font-medium text-ink">Vereinsgründung läuft:</span>{" "}
+            MAJER befindet sich aktuell in der Gründungsphase (e.V. i.G.).
+            Mitgliedschaft ist und bleibt kostenlos — das ist eine bewusste
+            Entscheidung. Wer die Arbeit finanziell unterstützen möchte, kann
+            das freiwillig tun. Spendenquittungen folgen nach offizieller
             Gemeinnützigkeitsanerkennung.
           </p>
         </div>
@@ -197,7 +198,7 @@ export default function Mitmachen() {
         <div className="max-w-5xl mx-auto px-6 py-16 md:flex md:items-end md:justify-between md:gap-12">
           <div>
             <p className="font-sans text-[10px] tracking-[0.28em] text-muted uppercase mb-5">
-              Interesse?
+              Beitreten
             </p>
             <h2
               className="font-display font-light text-ink leading-tight"
@@ -206,16 +207,22 @@ export default function Mitmachen() {
                 letterSpacing: "-0.015em",
               }}
             >
-              Mitgliedsformular
+              Interesse?
               <br />
-              <em className="text-primary">folgt in Kürze.</em>
+              <em className="text-primary">Schreib uns.</em>
             </h2>
           </div>
-          <div className="mt-8 md:mt-0 flex flex-col items-start gap-3 shrink-0 max-w-[280px]">
+          <div className="mt-8 md:mt-0 flex flex-col items-start gap-3 shrink-0 max-w-[300px]">
             <p className="font-sans text-sm text-muted leading-[1.7]">
-              Das digitale Beitrittsformular wird in den nächsten Wochen
-              freigeschaltet. Bis dahin: Kontaktdaten folgen.
+              Das digitale Beitrittsformular ist in Entwicklung. Bis dahin:
+              Anfragen direkt an den Vorstand.
             </p>
+            <a
+              href="mailto:vorstand@digitale-bildung-berlin.de"
+              className="inline-flex items-center gap-2 bg-primary text-paper font-sans text-sm px-7 py-3.5 rounded-sm hover:bg-primary-light transition-colors duration-200"
+            >
+              vorstand@digitale-bildung-berlin.de
+            </a>
           </div>
         </div>
       </section>

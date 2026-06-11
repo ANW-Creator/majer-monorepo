@@ -11,98 +11,128 @@ const SIDEBAR_STEPS = [
 ];
 
 const STATS = [
-  { wert: 30, einheit: "Seed-Fragen", note: "CC BY-SA 4.0 — frei nutzbar", prefix: "" },
-  { wert: 1000, einheit: "Fragen gesamt", note: "Curriculum in Aufbau" },
-  { wert: 4, einheit: "Zielgruppen", note: "Schüler · Student · Lehrer · Förderer" },
+  { wert: 250, einheit: "Fragen im Curriculum", note: "CC BY-SA 4.0 — frei nutzbar", prefix: "" },
+  { wert: 40, einheit: "% der Achtklässler", note: "ohne digitale Grundkompetenzen — ICILS 2023" },
+  { wert: 1000, einheit: "Fragen geplant", note: "3 Bereiche · Ein Curriculum" },
 ];
 
 export default function Home() {
   return (
     <>
       {/* ─── HERO ─────────────────────────────────────────── */}
-      <section className="min-h-[90vh] max-w-5xl mx-auto px-6 flex flex-col justify-center pt-24 pb-20">
-        <div className="md:grid md:grid-cols-[1fr_180px] md:gap-12 md:items-end">
+      <section
+        id="hero-section"
+        className="min-h-[100dvh] bg-primary relative overflow-hidden flex flex-col justify-center pt-20 pb-16"
+      >
+        {/* Dot-grid texture overlay */}
+        <div
+          className="absolute inset-0 pointer-events-none select-none"
+          aria-hidden="true"
+          style={{
+            backgroundImage:
+              "radial-gradient(circle, rgba(253,252,248,0.07) 1px, transparent 1px)",
+            backgroundSize: "28px 28px",
+          }}
+        />
 
-          {/* Headline block */}
-          <div>
-            <p
-              className="animate-in font-sans text-[10px] tracking-[0.35em] text-primary uppercase mb-10"
-              style={{ animationDelay: "0ms" }}
-            >
-              Gemeinnütziger Verein i.G. · Berlin · 2026
-            </p>
+        {/* Radial vignette for depth */}
+        <div
+          className="absolute inset-0 pointer-events-none select-none"
+          aria-hidden="true"
+          style={{
+            background:
+              "radial-gradient(ellipse at 50% 45%, transparent 30%, rgba(10,25,32,0.5) 100%)",
+          }}
+        />
 
-            <h1
-              className="animate-in font-display font-light text-ink"
-              style={{
-                fontSize: "clamp(3rem, 7.5vw, 6.5rem)",
-                lineHeight: "0.93",
-                letterSpacing: "-0.025em",
-                animationDelay: "80ms",
-              }}
-            >
-              Zuerst wer du bist.
-              <br />
-              Dann wie die&nbsp;Welt
-              <br />
-              funktioniert.
-              <br />
-              <em className="text-primary">Erst dann die Werkzeuge.</em>
-            </h1>
+        {/* Content */}
+        <div className="relative z-10 max-w-5xl mx-auto px-6 w-full">
+          <div className="md:grid md:grid-cols-[1fr_180px] md:gap-12 md:items-end">
 
-            <div
-              className="animate-in h-px bg-primary w-12 mt-10 mb-8"
-              style={{ opacity: 0.35, animationDelay: "180ms" }}
-            />
-
-            <p
-              className="animate-in font-sans text-base text-muted leading-[1.8] max-w-[500px]"
-              style={{ animationDelay: "260ms" }}
-            >
-              MAJER ist das einzige deutschsprachige Bildungsangebot, das
-              psychologische Selbststeuerung, algorithmische Aufklärung und
-              digitale Kompetenz in einer klaren Reihenfolge verbindet.
-            </p>
-
-            <div
-              className="animate-in mt-10 flex flex-wrap gap-4"
-              style={{ animationDelay: "340ms" }}
-            >
-              <Link
-                href="/lernpfade"
-                className="inline-flex items-center gap-2 bg-primary text-paper font-sans text-sm px-7 py-3.5 rounded-sm hover:bg-primary-light transition-colors duration-200"
+            {/* Headline block */}
+            <div>
+              <p
+                className="animate-in font-sans text-[10px] tracking-[0.35em] text-paper/50 uppercase mb-10"
+                style={{ animationDelay: "0ms" }}
               >
-                Lernpfade entdecken
-              </Link>
-              <Link
-                href="/mitmachen"
-                className="inline-flex items-center gap-2 border border-primary/40 text-primary font-sans text-sm px-7 py-3.5 rounded-sm hover:border-primary hover:bg-primary/5 transition-colors duration-200"
+                Gemeinnütziger Verein i.G. · Berlin · 2026
+              </p>
+
+              <h1
+                className="animate-in font-display font-light text-paper"
+                style={{
+                  fontSize: "clamp(3rem, 7.5vw, 6.5rem)",
+                  lineHeight: "0.93",
+                  letterSpacing: "-0.025em",
+                  animationDelay: "80ms",
+                }}
               >
-                Mitglied werden
-              </Link>
+                Zuerst wer du bist.
+                <br />
+                Dann wie die&nbsp;Welt
+                <br />
+                funktioniert.
+                <br />
+                <em className="text-paper/50">Erst dann die Werkzeuge.</em>
+              </h1>
+
+              <div
+                className="animate-in h-px bg-paper/20 w-12 mt-10 mb-8"
+                style={{ animationDelay: "180ms" }}
+              />
+
+              <p
+                className="animate-in font-sans text-base text-paper/65 leading-[1.8] max-w-[500px]"
+                style={{ animationDelay: "260ms" }}
+              >
+                MAJER verbindet psychologische Selbststeuerung nach Eric Berne,
+                algorithmische Aufklärung und digitale Kompetenz — in einer
+                Reihenfolge, die beim Menschen beginnt.
+              </p>
+
+              <div
+                className="animate-in mt-10 flex flex-wrap gap-4"
+                style={{ animationDelay: "340ms" }}
+              >
+                <Link
+                  href="/lernpfade"
+                  className="inline-flex items-center gap-2 bg-paper text-primary font-sans text-sm px-7 py-3.5 rounded-sm hover:bg-paper/90 transition-colors duration-200"
+                >
+                  Lernpfade entdecken
+                </Link>
+                <Link
+                  href="/mitmachen"
+                  className="inline-flex items-center gap-2 border border-paper/30 text-paper font-sans text-sm px-7 py-3.5 rounded-sm hover:border-paper/60 hover:bg-paper/5 transition-colors duration-200"
+                >
+                  Mitglied werden
+                </Link>
+              </div>
+            </div>
+
+            {/* Drei-Schritte-Sidebar (desktop only) */}
+            <div
+              className="animate-in hidden md:flex flex-col gap-7 border-l border-paper/10 pl-8 pb-1"
+              style={{ animationDelay: "280ms" }}
+            >
+              <p className="font-sans text-[9px] tracking-[0.3em] text-paper/30 uppercase mb-1">
+                Das Konzept
+              </p>
+              {SIDEBAR_STEPS.map((s) => (
+                <div key={s.nummer} className="flex items-start gap-3">
+                  <span className="font-sans text-[10px] text-paper/30 shrink-0 pt-px tabular-nums">
+                    {s.nummer}
+                  </span>
+                  <span className="font-sans text-xs text-paper/60 leading-snug">
+                    {s.titel}
+                  </span>
+                </div>
+              ))}
             </div>
           </div>
-
-          {/* Drei-Schritte-Sidebar (desktop only) */}
-          <div
-            className="animate-in hidden md:flex flex-col gap-7 border-l border-divider pl-8 pb-1"
-            style={{ animationDelay: "280ms" }}
-          >
-            <p className="font-sans text-[9px] tracking-[0.3em] text-muted/60 uppercase mb-1">
-              Das Konzept
-            </p>
-            {SIDEBAR_STEPS.map((s) => (
-              <div key={s.nummer} className="flex items-start gap-3">
-                <span className="font-sans text-[10px] text-primary/40 shrink-0 pt-px tabular-nums">
-                  {s.nummer}
-                </span>
-                <span className="font-sans text-xs text-muted leading-snug">
-                  {s.titel}
-                </span>
-              </div>
-            ))}
-          </div>
         </div>
+
+        {/* Bottom separator */}
+        <div className="absolute bottom-0 left-0 right-0 h-px bg-paper/10" />
       </section>
 
       {/* ─── PILLAR CARDS ─────────────────────────────────── */}
@@ -152,8 +182,8 @@ export default function Home() {
             {/* Explanatory text with left border */}
             <div className="mt-10 md:mt-0 border-l border-divider pl-8 md:pl-10 space-y-5">
               <p className="font-sans text-[15px] text-muted leading-[1.85]">
-                Klicksafe warnt vor Gefahren. Chaos macht Schule baut Tools. JFF
-                analysiert Gesellschaft. Alle machen wichtige Arbeit — aber alle
+                Digitale Bildung warnt vor Gefahren. Oder erklärt Werkzeuge.
+                Oder analysiert Gesellschaft. Wichtige Arbeit — aber sie alle
                 beginnen in der Mitte.
               </p>
               <p className="font-sans text-[15px] text-muted leading-[1.85]">
@@ -199,13 +229,13 @@ export default function Home() {
               className="font-display font-light text-ink italic leading-[1.55]"
               style={{ fontSize: "clamp(1.15rem, 2.2vw, 1.5rem)" }}
             >
-              PISA 2022: Deutschland auf Platz 25 von 37 OECD-Ländern bei
-              digitaler Kompetenz. 42 % der Schüler in Berliner
-              Brennpunktbezirken ohne digitale Grundkompetenzen.
+              40 % der Achtklässler in Deutschland verfügen nur über
+              rudimentäre digitale Kompetenzen. Die Fähigkeit, kritisch mit
+              Informationen umzugehen, fehlt der Mehrheit.
             </p>
 
             <footer className="mt-6 font-sans text-[10px] tracking-[0.2em] text-muted uppercase">
-              Berliner Bildungsbericht 2023 · PISA 2022 · ICILS 2023
+              ICILS 2023 · IEA (International Association for the Evaluation of Educational Achievement)
             </footer>
           </blockquote>
         </AnimatedSection>
@@ -246,7 +276,7 @@ export default function Home() {
 
       {/* ─── FOOTER ──────────────────────────────────────── */}
       <footer className="border-t border-divider">
-        <div className="max-w-5xl mx-auto px-6 py-8 flex flex-col md:flex-row items-start md:items-center justify-between gap-4 font-sans text-xs text-muted">
+        <div className="max-w-5xl mx-auto px-6 pt-8 pb-4 flex flex-col md:flex-row items-start md:items-center justify-between gap-4 font-sans text-xs text-muted">
           <span>
             MAJER Digitale Bildung & Medienkompetenz e.V. i.G. · Berlin
           </span>
@@ -261,6 +291,17 @@ export default function Home() {
               Über uns
             </Link>
           </div>
+        </div>
+        <div className="max-w-5xl mx-auto px-6 pb-8 border-t border-divider/50 mt-4 pt-4">
+          <p className="font-sans text-[10px] tracking-[0.25em] text-muted/50 uppercase">
+            Medienanfragen:{" "}
+            <a
+              href="mailto:presse@digitale-bildung-berlin.de"
+              className="hover:text-primary transition-colors"
+            >
+              presse@digitale-bildung-berlin.de
+            </a>
+          </p>
         </div>
       </footer>
     </>
