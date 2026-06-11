@@ -1,0 +1,16 @@
+{
+  "user_name": "Heinrich",
+  "user_title": "Sir",
+  "city": "Hamburg",
+  "obsidian_vault_path": "/Users/heinrich/path/to/vault",
+  "obsidian_inbox_path": "Inbox",
+  "yt_agent_url": "http://187.127.70.15:8001",
+  "elevenlabs_voice_id": "IFNqVBsJqFSJuMpDJlHL",
+  "server_port": 8000,
+  "apps_on_startup": [
+    {"type": "app", "name": "Obsidian", "path": "/Applications/Obsidian.app"},
+    {"type": "app", "name": "Code", "path": "/Applications/Visual Studio Code.app"},
+    {"type": "url", "name": "Jarvis", "url": "http://localhost:8000"}
+  ],
+  "spotify_track_url": ""
+}

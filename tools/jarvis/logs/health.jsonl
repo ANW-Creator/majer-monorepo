@@ -1,0 +1,1 @@
+{"ts": "2026-06-11T22:37:05.312370+00:00", "checks": {"vps_ping": "fail:[Errno 2] No such file or directory", "vps_strategies": "skip", "anthropic_api": "fail:[Errno 2] No such file or directory", "elevenlabs_api": "fail:[Errno 2] No such file or directory", "config": "warn:config.json_not_found_run_SETUP.md"}, "status": "fail"}

@@ -1,0 +1,61 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN"
+  "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<!--
+  LaunchAgent for Jarvis server.
+  Starts server.py (NOT startup.py — startup.py is a microphone listener
+  and cannot run in a launchd context without audio entitlements).
+
+  To install:
+    ln -sf "$(pwd)/tools/jarvis/launchd/com.majer.jarvis.plist" \
+           ~/Library/LaunchAgents/com.majer.jarvis.plist
+    launchctl load ~/Library/LaunchAgents/com.majer.jarvis.plist
+
+  To uninstall:
+    launchctl unload ~/Library/LaunchAgents/com.majer.jarvis.plist
+    rm ~/Library/LaunchAgents/com.majer.jarvis.plist
+
+  To check status:
+    launchctl list | grep majer
+    tail -f /Users/heinrich/dev/majer-monorepo/tools/jarvis/logs/jarvis.err.log
+-->
+<plist version="1.0">
+<dict>
+  <key>Label</key>
+  <string>com.majer.jarvis</string>
+
+  <key>ProgramArguments</key>
+  <array>
+    <string>/Users/heinrich/dev/majer-monorepo/tools/jarvis/.venv/bin/python</string>
+    <string>/Users/heinrich/dev/majer-monorepo/tools/jarvis/server.py</string>
+  </array>
+
+  <key>WorkingDirectory</key>
+  <string>/Users/heinrich/dev/majer-monorepo/tools/jarvis</string>
+
+  <!-- .env is loaded by python-dotenv in server.py — no env vars needed here -->
+  <key>EnvironmentVariables</key>
+  <dict>
+    <key>PATH</key>
+    <string>/usr/local/bin:/usr/bin:/bin:/opt/homebrew/bin</string>
+  </dict>
+
+  <!-- Start at login -->
+  <key>RunAtLoad</key>
+  <true/>
+
+  <!-- Restart if crashed -->
+  <key>KeepAlive</key>
+  <true/>
+
+  <!-- Throttle restart if repeatedly crashing (avoid spin loop) -->
+  <key>ThrottleInterval</key>
+  <integer>30</integer>
+
+  <key>StandardOutPath</key>
+  <string>/Users/heinrich/dev/majer-monorepo/tools/jarvis/logs/jarvis.out.log</string>
+
+  <key>StandardErrorPath</key>
+  <string>/Users/heinrich/dev/majer-monorepo/tools/jarvis/logs/jarvis.err.log</string>
+</dict>
+</plist>
