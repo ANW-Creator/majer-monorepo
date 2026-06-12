@@ -1,0 +1,21 @@
+# F1 — Build-Zusammenfassung + finale Entscheidungen
+
+Stand 2026-06-12. Vorbedingung erfüllt: Wissensschicht + alle Repos + Social-Orchestrator-Infra fertig.
+
+## Was steht (gebaut + committed, Branch feat/agent-city)
+- **Zerlegung:** 173-S-PDF → 12 Bürger-Manifeste → ~42 atomare Work-Orders (Vault `60-Agent-City/Auftraege/`), INDEX komplett, dual-use (Airdrop) gesperrt in `_REVIEW/`.
+- **Wissensschicht (ADR-001):** bestehender Obsidian-Vault + agentmemory (Laufzeit) + codegraph (optional Code-Schicht).
+- **Fundament-Design:** ARCHITECTURE (4 Schichten), pillars.json (Säulen-Isolation), Master-Orchestrator-Skelett, Dashboard-Spec.
+- **Social-Orchestrator:** soul.md (Heinrichs Voice), Channel-Registry (6 Kanäle), Review-/legal-guardrail-/HITL-Flow.
+- **Repos:** 10 evaluiert. 4 Bürger (video-factory/MoneyPrinterTurbo, agentmemory, ViMax, token-optimizer/headroom), 3 Tools (codegraph, stop-slop, SkillSpector), 3 Skip.
+- **Dashboard LIVE (:3002/city):** Bürger-Grid (4 Säulen), Detail-Reiter, HITL-Approval-Inbox (Ja/Nein), Event-Bus. Alles getestet.
+
+## Offen — nur Heinrich entscheidet (HITL)
+1. VPS-Deploy (Hostinger vorhanden) — jetzt always-on, oder local-first?
+2. Welcher Bürger zuerst end-to-end live?
+3. Airdrop-Farm — droppen / Quarantäne / Rechts-Check?
+4. agentmemory + headroom (token-optimizer) als Infra-Fundament jetzt installieren?
+5. (später) Kapital-Rahmen Trading (paper bleibt default), getrennte Social-Accounts pro Säule.
+
+## Status Queue
+K fertig · V (Videos) Metadaten+Analyse fertig, Transkripte offen (Codex-Limit) · R fertig · S Fundament fertig · Bürger-WOs offen (Bau-Phase).

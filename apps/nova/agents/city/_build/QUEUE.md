@@ -44,4 +44,4 @@ Kriterien: (1) verdient Geld (2) Content/UGC (3) Orchestrierung/Memory-Infra (4)
 - [ ] S5 — Master-Orchestrator-Skelett + Säulen-Registry: `agents/city/_master/orchestrator.md` + `_master/pillars.json` (Verein|Commercial|Trading|Infra, je isolierte Secrets/Daten/Identität). Commit.
 
 ## Phase F — Final
-- [ ] F1 — **STOP. Cron löschen. Heinrich die finale Frage stellen** (laut seiner Ansage erst jetzt). Zusammenfassung was gebaut wurde + offene HITL-Entscheidungen.
+- [~] F1 — **STOP. Cron löschen. Heinrich die finale Frage stellen** (laut seiner Ansage erst jetzt). Zusammenfassung was gebaut wurde + offene HITL-Entscheidungen.
