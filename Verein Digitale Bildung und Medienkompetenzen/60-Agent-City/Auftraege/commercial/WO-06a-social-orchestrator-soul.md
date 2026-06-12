@@ -5,7 +5,7 @@ pillar: commercial
 model: fable
 hitl: approve
 risk: none
-status: offen
+status: fertig
 quelle: apps/nova/agents/city/06_social-orchestrator.md
 ---
 

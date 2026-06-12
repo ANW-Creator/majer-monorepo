@@ -116,3 +116,4 @@ apps/nova/agents/city/_knowledge/events.jsonl
 
 .codex-whisper-venv/
 Verein*/40-Vorbilder/ingest/**/audio.*
+apps/nova/agents/city/_knowledge/approvals.jsonl

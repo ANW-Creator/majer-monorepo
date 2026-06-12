@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState, useCallback } from "react";
+import Link from "next/link";
 
 // Agent-City Dashboard — Bürger-Grid nach Säulen + Live-Event-Feed.
 // Liest /api/city/citizens + /api/city/events. Design-Tokens wie content-studio/ops.
@@ -53,18 +54,20 @@ const card: React.CSSProperties = { background: "#0f1923", border: "1px solid #1
 
 function CitizenCard({ c }: { c: Citizen }) {
   return (
-    <div style={{ ...card, padding: "12px 14px", marginBottom: 10 }}>
-      <div style={{ display: "flex", alignItems: "center", gap: 8, marginBottom: 6 }}>
-        <span style={{
-          width: 8, height: 8, borderRadius: "50%", background: statusColor(c.status),
-          boxShadow: c.status === "running" ? `0 0 8px ${statusColor(c.status)}` : "none", flexShrink: 0,
-        }} />
-        <span style={{ color: "#e2e8f0", fontSize: 13, fontWeight: 600 }}>{c.name}</span>
+    <Link href={`/city/${c.id}`} style={{ textDecoration: "none", display: "block" }}>
+      <div style={{ ...card, padding: "12px 14px", marginBottom: 10 }}>
+        <div style={{ display: "flex", alignItems: "center", gap: 8, marginBottom: 6 }}>
+          <span style={{
+            width: 8, height: 8, borderRadius: "50%", background: statusColor(c.status),
+            boxShadow: c.status === "running" ? `0 0 8px ${statusColor(c.status)}` : "none", flexShrink: 0,
+          }} />
+          <span style={{ color: "#e2e8f0", fontSize: 13, fontWeight: 600 }}>{c.name}</span>
+        </div>
+        <p style={{ ...mono, fontSize: 10, color: "#64748b", margin: 0 }}>
+          {c.status}{c.lastEvent ? ` · ${c.lastEvent}` : ""}
+        </p>
       </div>
-      <p style={{ ...mono, fontSize: 10, color: "#64748b", margin: 0 }}>
-        {c.status}{c.lastEvent ? ` · ${c.lastEvent}` : ""}
-      </p>
-    </div>
+    </Link>
   );
 }
 
@@ -100,6 +103,7 @@ export default function CityPage() {
       <div style={{ display: "flex", alignItems: "baseline", gap: 14, marginBottom: 4 }}>
         <h1 style={{ fontSize: 26, fontWeight: 700, letterSpacing: "-0.03em", margin: 0 }}>Agent City</h1>
         <span style={{ ...label }}>{citizens.length} Bürger · live</span>
+        <Link href="/city/approvals" style={{ ...mono, fontSize: 12, color: "#38bdf8", marginLeft: "auto", textDecoration: "none" }}>HITL-Inbox →</Link>
       </div>
       <p style={{ ...mono, fontSize: 11, color: "#64748b", marginTop: 6, marginBottom: 24 }}>
         Säulen bewusst getrennt. HITL bleibt bei Heinrich. {err ? `Fehler: ${err}` : ""}
