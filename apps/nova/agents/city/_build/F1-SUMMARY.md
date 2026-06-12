@@ -33,3 +33,11 @@ K fertig · V (Videos) Metadaten+Analyse fertig, Transkripte offen (Codex-Limit)
 - Native-Skills (npx skills add) bewusst übersprungen (Skill-Liste eh groß; 53 Memory-Tools kommen via MCP).
 - headroom: bare npm = falsche Lib (headroom.js). Sauberer WO-INF-headroom angelegt statt Blind-Install.
 - OFFEN/HITL: SSH-Zugang VPS (Hostinger) für Always-On-Deploy.
+
+## VPS-Deploy (2026-06-12) — Plan A isoliert, ERLEDIGT
+- VPS 187.127.70.15 (Ubuntu, srv1581166). Key-Auth ok. Domain: nova-tive.com.
+- Bestand respektiert: Verein-Site LÄUFT auf :3001 via cloudflared (dashboard-managed token-tunnel), n8n :5678, Portainer. NICHT angefasst.
+- nova City-Dashboard: isolierter git-worktree `/opt/majer-city` (feat/agent-city), `pnpm install` + `pnpm --filter nova build`, läuft via pm2 `nova-city` auf :3002. pm2 save + `systemctl enable pm2-root` → reboot-fest.
+- Build-Fix: TS-strict PillarKey-Fehler (dev nicht gefangen, build schon) → lokal gefixt/getestet/gepusht. LESSON: vor Deploy `tsc --noEmit`.
+- OFFEN (HITL, NUR Heinrich): Public-Hostname in Cloudflare Zero Trust → Tunnel → Public Hostname → `city.nova-tive.com` → Service `HTTP://localhost:3002`. Tunnel ist dashboard-managed, config.yml unused → CLI-Edit sinnlos + Live-Risiko, daher Heinrich-Klick.
+- Verify ohne CF: `ssh -L 3002:localhost:3002 root@187.127.70.15` dann lokal http://localhost:3002/city.
