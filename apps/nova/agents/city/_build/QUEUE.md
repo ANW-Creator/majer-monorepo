@@ -9,8 +9,17 @@ Status-Legende: `[ ]` offen · `[~]` in Arbeit · `[x]` fertig · `[!]` blockier
 HINWEIS: Obsidian-Vault existiert bereits = `Verein Digitale Bildung und Medienkompetenzen/` (Single Source of Truth, Bereiche 00-Index/10-Verein/20-Curriculum/30-Content-Studio/40-Vorbilder/50-Technik/90-Inbox). NICHT doppeln.
 - [x] K1 — ADR Wissensschicht entscheiden (`_knowledge/ADR-001-knowledge-layer.md`). Entscheidung: bestehender Obsidian-Vault (menschlich, SSoT) + agentmemory (Laufzeit-Gedächtnis der Bürger) + CodeGraph optional (Code-Index, nach R4-Verdikt). Trennung pro Säule.
 - [x] K2 — Stadt-Bereich im BESTEHENDEN Vault anlegen: neuer Ordner `Verein Digitale Bildung und Medienkompetenzen/60-Agent-City/` mit `index.md` + Unterordnern `Verein/ Commercial/ Trading/ Infra/`. In `00-Index/Home.md` verlinken. KEIN neuer Vault.
-- [ ] K3 — agentmemory evaluieren: clone `rohitg00/agentmemory` nach `tools/_repo-eval/agentmemory` (--depth 1), README lesen, 5-Zeilen-Verdikt in `_knowledge/ADR-001` ergänzen (city-runtime-memory? deps? embed-fähig? wie an nova/Pocketbase andocken?).
+- [x] K3 — agentmemory evaluieren: clone `rohitg00/agentmemory` nach `tools/_repo-eval/agentmemory` (--depth 1), README lesen, 5-Zeilen-Verdikt in `_knowledge/ADR-001` ergänzen (city-runtime-memory? deps? embed-fähig? wie an nova/Pocketbase andocken?).
 - [ ] K4 — Event/Status-Bus Skizze: `_knowledge/city-eventbus.md` — wie Bürger Live-Status melden (Dashboard "was macht wer jetzt"). MVP: JSONL-Append `_knowledge/events.jsonl`; später Pocketbase-Collection. Säulen-Feld pflicht.
+
+## Phase V — Content-Videos ingesten (Heinrich-Prio: "wichtiger und cooler für content")
+Je 1 Video/Item via `media-ingest`-Skill (yt-dlp Download + Transkript + Analyse-Note in Vault `40-Vorbilder/`). Abläufe dokumentieren (was zeigt der YouTuber Schritt für Schritt). Bei yt-dlp-Fehler: `[!]` + Grund, weiter.
+- [~] V1 (→subagent) — https://youtu.be/eBXx4UbqQ-I
+- [~] V2 (→subagent) — https://youtu.be/WVT2FCjhDDY
+- [~] V3 (→subagent) — https://youtu.be/c8TE0T_LLt4
+- [~] V4 (→subagent) — https://youtu.be/4itY-VI7QSE
+- [~] V5 (→subagent) — https://youtu.be/p28qPYMOSzw
+- [ ] V6 — Sammel-Note: gemeinsame Abläufe/Patterns der 5 Videos → `60-Agent-City/Commercial/youtube-ablaeufe.md`, Relevanz für Social-Orchestrator (06/07) notieren.
 
 ## Phase R — Repos evaluieren (je 1 Repo/Item, clone --depth 1 → `tools/_repo-eval/`, 5-Zeilen-Verdikt → `_knowledge/REPO-VERDICTS.md`)
 Kriterien: (1) verdient Geld (2) Content/UGC (3) Orchestrierung/Memory-Infra (4) leicht einbettbar (Py/TS, offene Lizenz). Verdikt = Bürger? / Tool? / Skip + Säule.
@@ -18,13 +27,13 @@ Kriterien: (1) verdient Geld (2) Content/UGC (3) Orchestrierung/Memory-Infra (4)
 - [ ] R2 — `ashishpatel26/500-AI-Agents-Projects` (NICHT voll clonen; README/Liste holen → Top-10 nach Kriterien rausziehen → eigene Liste in REPO-VERDICTS)
 - [ ] R3 — `rohitg00/agentmemory` (Verdikt aus K3 hierher kopieren)
 - [ ] R4 — `colbymchenry/codegraph` (Code-Knowledge-Graph)
-- [ ] R5 — `HKUDS/ViMax` (Video-Pipeline)
-- [ ] R6 — `hardikpandya/stop-slop` (Content-Qualitäts-Gate)
-- [ ] R7 — `NVIDIA/SkillSpector` (Skill-Audit)
-- [ ] R8 — `phuryn/pm-skills` (PM/Orchestrierungs-Skills)
-- [ ] R9 — `tinyhumansai/openhuman` (Human/Persona-Layer)
-- [ ] R10 — `chopratejas/headroom` (evaluieren — Zweck unklar)
-- [ ] R11 — `can1357/oh-my-pi` (evaluieren — Zweck unklar)
+- [~] R5 (→codex) — `HKUDS/ViMax` (Video-Pipeline)
+- [~] R6 (→codex) — `hardikpandya/stop-slop` (Content-Qualitäts-Gate)
+- [~] R7 (→codex) — `NVIDIA/SkillSpector` (Skill-Audit)
+- [~] R8 (→codex) — `phuryn/pm-skills` (PM/Orchestrierungs-Skills)
+- [~] R9 (→codex) — `tinyhumansai/openhuman` (Human/Persona-Layer)
+- [~] R10 (→codex) — `chopratejas/headroom` (evaluieren — Zweck unklar)
+- [~] R11 (→codex) — `can1357/oh-my-pi` (evaluieren — Zweck unklar)
 - [ ] R12 — REPO-VERDICTS finalisieren: Tabelle Repo→Verdikt→Säule→nächster Schritt. Commit.
 
 ## Phase S — Social-Orchestrator Infra-Fundament

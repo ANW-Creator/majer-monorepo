@@ -26,3 +26,7 @@ Stand: Start Agent-City. Lücken zwischen PDF-Vision und realer Infrastruktur. S
 - VPS: existiert einer schon (Hostinger geplant)? Wenn ja: SSH-Zugang. Wenn nein: jetzt holen?
 - Kapital-Rahmen pro Trading-Bürger (paper bleibt default bis Freigabe).
 - Getrennte Social-Accounts pro Säule schon vorhanden?
+
+## Update 2026-06-12 (Heinrich)
+- VPS: VORHANDEN (Hostinger). Blocker 1 entschaerft — Deploy-Item folgt nach Phase S. SSH-Zugangsdaten noch einsammeln (HITL).
+- Laptop bleibt offen, Ruhemodus aus → Self-Cron laeuft durch.
