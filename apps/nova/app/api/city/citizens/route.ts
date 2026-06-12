@@ -111,10 +111,11 @@ export async function GET() {
   }
 
   // Synthetische Orchestrator-Bürger (Skelette existieren in _master/social)
-  const synthetic: Citizen[] = [
+  const syntheticBase: { id: string; name: string; pillar: PillarKey; source: string }[] = [
     { id: "master-orchestrator", name: "Master-Orchestrator", pillar: "infra", source: "_master/orchestrator.md" },
     { id: "social-orchestrator", name: "Social-Orchestrator", pillar: "commercial", source: "social/orchestrator.md" },
-  ].map((c) => {
+  ];
+  const synthetic: Citizen[] = syntheticBase.map((c) => {
     const ev = latestEventFor(c.id, events);
     return { ...c, status: ev?.status ?? "geplant", lastEvent: ev?.msg ?? null, lastTs: ev?.ts ?? null };
   });
