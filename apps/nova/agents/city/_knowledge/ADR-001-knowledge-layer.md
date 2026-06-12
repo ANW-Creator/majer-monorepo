@@ -23,10 +23,7 @@ Jede Memory-/Vault-Notiz trägt Pflicht-Feld `pillar ∈ {verein, commercial, tr
 ## agentmemory-Verdikt (K3, 2026-06-12)
 - **GEEIGNET als Laufzeit-Schicht.** Apache-2.0, npm `@agentmemory/agentmemory` + `@agentmemory/mcp`, gebaut auf iii-engine.
 - Andockung trivial: MCP-Server → Claude Code direkt (53 MCP-Tools, 12 Auto-Hooks, 15 native Skills via `npx skills add rohitg00/agentmemory`). Jeder Bürger = MCP-Client.
-- 0 externe DBs (self-contained), Hybrid-Search + Knowledge-Graph + Confidence-Scoring + Lifecycle — deckt genau "Bürger-Gedächtnis" ab. Benchmarks: 95.2% R@5, ~92%
+- 0 externe DBs (self-contained), Hybrid-Search + Knowledge-Graph + Confidence-Scoring + Lifecycle — deckt genau "Bürger-Gedächtnis" ab. Benchmarks: 95.2% R@5, ~92% Token-Ersparnis (Herstellerangabe, selbst validieren). Deploy: docker-compose/railway/fly → passt auf Hostinger-VPS. Säulen-Trennung: Namespace/Scope pro pillar erzwingen (sonst 4 getrennte Instanzen).
 
 ## CodeGraph-Verdikt (wird in R4 ergänzt)
 TBD.
-
-## agentmemory-Verdikt (K3, 2026-06-12)
-GEEIGNET als Laufzeit-Schicht. Apache-2.0. npm `@agentmemory/agentmemory` + `@agentmemory/mcp` (53 MCP-Tools, 12 Auto-Hooks), läuft direkt mit Claude Code als MCP-Client — genau unser Setup. 0 externe DBs (self-contained), Confidence-Scoring + Lifecycle + Knowledge-Graph + Hybrid-Search (Karpathy-LLM-Wiki-Pattern erweitert). Deploy-Optionen vorhanden (docker-compose/railway/fly) → passt auf Hostinger-VPS. Benchmarks: 95.2% R@5, ~92% Token-Ersparnis (Herstellerangabe, selbst validieren). Andocken: als MCP in Claude-Code-Config; Säulen-Trennung via Namespace/Scope pro pillar erzwingen (prüfen ob nativ unterstützt, sonst 4 getrennte Instanzen). Install: `npm i -g @agentmemory/agentmemory` + `npx skills add rohitg00/agentmemory`. Entscheidung ADR bestätigt: Vault (Mensch) + agentmemory (Laufzeit).
