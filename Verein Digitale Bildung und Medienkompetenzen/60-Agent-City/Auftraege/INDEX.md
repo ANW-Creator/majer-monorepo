@@ -64,3 +64,39 @@ Batch 1 fertig + verifiziert (Systeme 01/03/06/07). Batch 2 (05/09/11/08/04/02/1
 | WO | Titel | Status |
 |---|---|---|
 | 10* | Airdrop-Farm (Sybil) | Batch 2 → _REVIEW, gesperrt bis Heinrich+Recht |
+
+## Batch 2 fertig (2026-06-12) — alle Systeme atomisiert
+### trading (Forts.)
+| WO | Titel | Modell | HITL |
+|---|---|---|---|
+| 02a | Pine-Builder MCP-Setup | sonnet | notify |
+| 02b | Pine-Builder Agent-Logik | sonnet | notify |
+| 04a | Hermes Scaffold | sonnet | notify |
+| 04b | Hermes Loop-Core | sonnet | notify |
+| 04c | Hermes Railway-Deploy | sonnet | approve |
+| 04d | Hermes Install+Handoff | codex | approve |
+| 05a | Markov Skill-Verify | haiku | notify |
+| 05b | Markov PineScript | sonnet | notify |
+| 05c | Markov City-Integration (regime broadcast) | sonnet | notify |
+| 08a | Paperclip Install+Env | sonnet | notify |
+| 08b | Paperclip Firm-Dir (risk-thresholds 444) | sonnet | approve |
+| 08c | Paperclip 6 Agenten + Delegation | fable | approve |
+| 08d | Paperclip Verify+Handoff | haiku | notify |
+| 09a | TV-Bot Repo+Env (Withdrawals OFF) | sonnet | notify |
+| 09b | TV-Bot Strategy/rules.json | sonnet | notify |
+| 09c | TV-Bot VPS Paper-Deploy | sonnet | approve |
+| 09d | TV-Bot Safety-Check-Review | fable | approve |
+| 11a | TAO Wallet+Config | sonnet | approve |
+| 11b | TAO Scripts (deploy/monitor/alerts) | sonnet | approve |
+| 11c | TAO PM2/VPS | codex | approve |
+| 11d | TAO City-Integration + Tax (§22 EStG) | fable | approve |
+
+### _REVIEW (dual-use, GESPERRT bis Heinrich+Recht)
+| WO | Titel |
+|---|---|
+| 10a | Airdrop Prereqs/Clone |
+| 10b | Airdrop Wallet-Encryption (10 Wallets) |
+| 10c | Airdrop Funding/Bridge |
+| 10d | Airdrop Telegram/VPS/PM2 |
+
+**Stand: alle 11 Systeme + Infra-Keystones atomisiert. ~42 WOs. Bau = WOs ausführen (sonnet/haiku/codex je model-Feld), Fable nur für fable-WOs + Review.**
