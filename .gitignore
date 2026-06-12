@@ -113,3 +113,6 @@ json/*.ics
 # Agent-City repo evaluation clones (not tracked)
 tools/_repo-eval/
 apps/nova/agents/city/_knowledge/events.jsonl
+
+.codex-whisper-venv/
+Verein*/40-Vorbilder/ingest/**/audio.*
