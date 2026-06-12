@@ -23,18 +23,18 @@ Je 1 Video/Item via `media-ingest`-Skill (yt-dlp Download + Transkript + Analyse
 
 ## Phase R — Repos evaluieren (je 1 Repo/Item, clone --depth 1 → `tools/_repo-eval/`, 5-Zeilen-Verdikt → `_knowledge/REPO-VERDICTS.md`)
 Kriterien: (1) verdient Geld (2) Content/UGC (3) Orchestrierung/Memory-Infra (4) leicht einbettbar (Py/TS, offene Lizenz). Verdikt = Bürger? / Tool? / Skip + Säule.
-- [ ] R1 — `harry0703/MoneyPrinterTurbo` (PRIO: Short-Video-Gen, Geld-UGC-Agent)
-- [ ] R2 — `ashishpatel26/500-AI-Agents-Projects` (NICHT voll clonen; README/Liste holen → Top-10 nach Kriterien rausziehen → eigene Liste in REPO-VERDICTS)
-- [ ] R3 — `rohitg00/agentmemory` (Verdikt aus K3 hierher kopieren)
-- [ ] R4 — `colbymchenry/codegraph` (Code-Knowledge-Graph)
-- [~] R5 (→codex, CODEX-BRIEF Aufgabe B) — `HKUDS/ViMax` (Video-Pipeline)
-- [~] R6 (→codex, CODEX-BRIEF Aufgabe B) — `hardikpandya/stop-slop` (Content-Qualitäts-Gate)
-- [~] R7 (→codex, CODEX-BRIEF Aufgabe B) — `NVIDIA/SkillSpector` (Skill-Audit)
-- [~] R8 (→codex, CODEX-BRIEF Aufgabe B) — `phuryn/pm-skills` (PM/Orchestrierungs-Skills)
-- [~] R9 (→codex, CODEX-BRIEF Aufgabe B) — `tinyhumansai/openhuman` (Human/Persona-Layer)
-- [~] R10 (→codex, CODEX-BRIEF Aufgabe B) — `chopratejas/headroom` (evaluieren — Zweck unklar)
-- [~] R11 (→codex, CODEX-BRIEF Aufgabe B) — `can1357/oh-my-pi` (evaluieren — Zweck unklar)
-- [ ] R12 — REPO-VERDICTS finalisieren: Tabelle Repo→Verdikt→Säule→nächster Schritt. Commit.
+- [x] R1 — `harry0703/MoneyPrinterTurbo` (PRIO: Short-Video-Gen, Geld-UGC-Agent)
+- [x] R2 — `ashishpatel26/500-AI-Agents-Projects` (NICHT voll clonen; README/Liste holen → Top-10 nach Kriterien rausziehen → eigene Liste in REPO-VERDICTS)
+- [x] R3 — `rohitg00/agentmemory` (Verdikt aus K3 hierher kopieren)
+- [x] R4 — `colbymchenry/codegraph` (Code-Knowledge-Graph)
+- [x] R5 — `HKUDS/ViMax` (Video-Pipeline)
+- [x] R6 — `hardikpandya/stop-slop` (Content-Qualitäts-Gate)
+- [x] R7 — `NVIDIA/SkillSpector` (Skill-Audit)
+- [x] R8 — `phuryn/pm-skills` (PM/Orchestrierungs-Skills)
+- [x] R9 — `tinyhumansai/openhuman` (Human/Persona-Layer)
+- [x] R10 — `chopratejas/headroom` (evaluieren — Zweck unklar)
+- [x] R11 — `can1357/oh-my-pi` (evaluieren — Zweck unklar)
+- [x] R12 — REPO-VERDICTS finalisieren: Tabelle Repo→Verdikt→Säule→nächster Schritt. Commit.
 
 ## Phase S — Social-Orchestrator Infra-Fundament
 - [ ] S1 — `soul.md`-Template + Generator-Doc: `agents/city/_templates/SOUL.template.md` (Name/Backstory/Voice/Werte/Prinzipien/Relationships/Säule/HITL). Nutzt soul-transplant + method-actor.
