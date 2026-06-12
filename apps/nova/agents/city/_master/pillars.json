@@ -1,0 +1,61 @@
+{
+  "$schema": "./pillars.schema.json",
+  "version": "0.1",
+  "note": "Säulen-Registry. Harte Trennung: ein Bürger liest/schreibt NUR seinen Scope. Master-Orchestrator erzwingt. Secrets/Daten/Identität/Geld getrennt.",
+  "pillars": {
+    "verein": {
+      "label": "MAJER e.V. (gemeinnützig)",
+      "lead": "verein-lead",
+      "data_scope": "pocketbase:verein",
+      "secrets_file": ".env.verein",
+      "identity": "vereins-accounts",
+      "money": "vereinskonto (gemeinnützig, keine kommerzielle Vermischung)",
+      "isolation": "darf NIE commercial/trading Daten lesen (Gemeinnützigkeit + Steuerrecht)",
+      "default_hitl": "approve",
+      "legal": ["Vereinsrecht", "DSGVO", "Gemeinnuetzigkeit"]
+    },
+    "commercial": {
+      "label": "Personal Brand / UGC / Produkte",
+      "lead": "social-orchestrator",
+      "data_scope": "pocketbase:commercial",
+      "secrets_file": ".env.commercial",
+      "identity": "brand-accounts (getrennt von Verein)",
+      "money": "gewerblich",
+      "isolation": "getrennt von verein + trading",
+      "default_hitl": "approve",
+      "legal": ["DSGVO", "Impressum/Werberecht", "Steuer (gewerblich)"]
+    },
+    "trading": {
+      "label": "Algo/Quant Trading",
+      "lead": "trading-ceo",
+      "data_scope": "pocketbase:trading",
+      "secrets_file": ".env.trading",
+      "identity": "exchange/wallets (eigene)",
+      "money": "trading-kapital, paper-first bis HITL-Freigabe",
+      "isolation": "NIE mit verein/commercial gemischt",
+      "default_hitl": "approve",
+      "legal": ["keine Anlageberatung", "Steuer (Kapitalertrag/Krypto DE)", "ToS der Börsen"]
+    },
+    "infra": {
+      "label": "Skills, Memory, Orchestrierung, Self-Healing",
+      "lead": "infra-lead",
+      "data_scope": "pocketbase:infra",
+      "secrets_file": ".env.infra",
+      "identity": null,
+      "money": null,
+      "isolation": "darf Säulen-übergreifend orchestrieren, aber keine Säulen-Geschäftsdaten persistieren",
+      "default_hitl": "notify",
+      "legal": ["DSGVO (Logs/Memory)"]
+    }
+  },
+  "hitl_levels": {
+    "auto": "reine Lese/Analyse — laeuft ohne Freigabe (Scouts, Monitore)",
+    "notify": "handelt intern, meldet danach (paper-trades, interne Files)",
+    "approve": "blockiert bis Heinrich Ja (Publishing, echtes Geld, externe Vertraege, Wallet-TX)"
+  },
+  "review_quarantine": {
+    "path": "60-Agent-City/Auftraege/_REVIEW/",
+    "rule": "risk=dual-use → hier, laeuft NIE automatisch, nur nach Heinrich + Rechts-Check",
+    "members": ["airdrop-farm"]
+  }
+}

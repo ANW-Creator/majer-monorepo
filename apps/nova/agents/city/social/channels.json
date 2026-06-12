@@ -1,0 +1,23 @@
+{
+  "version": "0.1",
+  "note": "Channel-Registry (WO-S2). Jeder Channel = eigener Bürger mit eigener soul.md. Thema bestimmt Säulen-Compliance. Account-Refs zeigen auf .env.commercial bzw. .env.verein — NIE Account über Themen-Grenze teilen.",
+  "themes": {
+    "ugc": "Personal Brand / Auftrags-UGC (commercial)",
+    "verein": "MAJER e.V. Bildung (verein — gemeinnuetzig, eigener Account!)",
+    "trading": "Trading-Weg, KEINE Anlageberatung, Disclaimer pflicht (commercial-content ueber trading-thema)",
+    "ai": "KI-Systeme die Heinrich baut (commercial)"
+  },
+  "channels": [
+    { "id": "youtube",   "soul": "social/youtube/soul.md",   "status": "geplant", "themes": ["ai","trading","ugc"], "account_ref": "ENV:YT_COMMERCIAL", "hitl": "approve" },
+    { "id": "instagram", "soul": "social/instagram/soul.md", "status": "geplant", "themes": ["ugc","ai"],          "account_ref": "ENV:IG_COMMERCIAL", "hitl": "approve" },
+    { "id": "tiktok",    "soul": "social/tiktok/soul.md",    "status": "geplant", "themes": ["ugc","ai","trading"],"account_ref": "ENV:TT_COMMERCIAL", "hitl": "approve" },
+    { "id": "x",         "soul": "social/x/soul.md",         "status": "geplant", "themes": ["ai","trading"],      "account_ref": "ENV:X_COMMERCIAL",  "hitl": "approve" },
+    { "id": "linkedin",  "soul": "social/linkedin/soul.md",  "status": "geplant", "themes": ["ai","ugc"],          "account_ref": "ENV:LI_COMMERCIAL", "hitl": "approve" },
+    { "id": "snapchat",  "soul": "social/snapchat/soul.md",  "status": "geplant", "themes": ["ugc"],               "account_ref": "ENV:SNAP_COMMERCIAL","hitl": "approve" }
+  ],
+  "rules": {
+    "verein_separation": "Verein-Content laeuft NUR ueber Vereins-Accounts (eigene Registry-Eintraege, ENV:*_VEREIN), nie ueber Brand-Accounts.",
+    "trading_content": "Thema trading → Pflicht-Disclaimer 'keine Anlageberatung', legal-guardrail vor publish.",
+    "every_publish": "legal-guardrail (PASS/WARN/BLOCK) + HITL-approve vor jedem externen Post."
+  }
+}
