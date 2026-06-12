@@ -49,6 +49,13 @@ Automatisch befüllt durch `tools/media_ingest.py`: pro Link eine Analyse-Note (
 - `tools/` — 28 Video-Wissensdokumente (video-01 bis video-27 + video-creation/)
 - `jarvis/`, `nova/`, `assets/`
 
+### [[60-Agent-City/index|60-Agent-City]] — Agenten-Stadt
+- [[60-Agent-City/index|index]] — Einstieg, Säulen und Regeln
+- `Verein/` — gemeinnützige Bürger und Vereinswissen
+- `Commercial/` — kommerzielle Bürger, UGC und Kunden-/Produktarbeit
+- `Trading/` — Trading-Research, Signal-Agenten, Backtests, Gates
+- `Infra/` — Orchestrierung, Memory, Eventbus, Scheduler, Secrets-Grenzen
+
 ### [[90-Inbox]] — Unsortiertes
 Eingang für neue Notizen. Wöchentlich leeren und einsortieren.
 

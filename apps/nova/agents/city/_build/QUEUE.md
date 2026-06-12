@@ -8,7 +8,7 @@ Status-Legende: `[ ]` offen · `[~]` in Arbeit · `[x]` fertig · `[!]` blockier
 ## Phase K — Wissensschicht
 HINWEIS: Obsidian-Vault existiert bereits = `Verein Digitale Bildung und Medienkompetenzen/` (Single Source of Truth, Bereiche 00-Index/10-Verein/20-Curriculum/30-Content-Studio/40-Vorbilder/50-Technik/90-Inbox). NICHT doppeln.
 - [x] K1 — ADR Wissensschicht entscheiden (`_knowledge/ADR-001-knowledge-layer.md`). Entscheidung: bestehender Obsidian-Vault (menschlich, SSoT) + agentmemory (Laufzeit-Gedächtnis der Bürger) + CodeGraph optional (Code-Index, nach R4-Verdikt). Trennung pro Säule.
-- [ ] K2 — Stadt-Bereich im BESTEHENDEN Vault anlegen: neuer Ordner `Verein Digitale Bildung und Medienkompetenzen/60-Agent-City/` mit `index.md` + Unterordnern `Verein/ Commercial/ Trading/ Infra/`. In `00-Index/Home.md` verlinken. KEIN neuer Vault.
+- [x] K2 — Stadt-Bereich im BESTEHENDEN Vault anlegen: neuer Ordner `Verein Digitale Bildung und Medienkompetenzen/60-Agent-City/` mit `index.md` + Unterordnern `Verein/ Commercial/ Trading/ Infra/`. In `00-Index/Home.md` verlinken. KEIN neuer Vault.
 - [ ] K3 — agentmemory evaluieren: clone `rohitg00/agentmemory` nach `tools/_repo-eval/agentmemory` (--depth 1), README lesen, 5-Zeilen-Verdikt in `_knowledge/ADR-001` ergänzen (city-runtime-memory? deps? embed-fähig? wie an nova/Pocketbase andocken?).
 - [ ] K4 — Event/Status-Bus Skizze: `_knowledge/city-eventbus.md` — wie Bürger Live-Status melden (Dashboard "was macht wer jetzt"). MVP: JSONL-Append `_knowledge/events.jsonl`; später Pocketbase-Collection. Säulen-Feld pflicht.
 
