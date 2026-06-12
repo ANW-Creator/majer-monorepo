@@ -20,3 +20,8 @@ Du (Claude) wirst per Cron gefeuert. Arbeite GENAU EIN Item ab, dann STOPP. Nich
 
 ## Bei Unsicherheit / Blocker
 `[!]` setzen mit einer Zeile Grund in QUEUE, committen, nächstes Firing nimmt nächstes Item. Nie raten bei rechtlich/Geld/Säulen-Trennung → an Heinrich eskalieren (in `_build/ESCALATIONS.md` notieren).
+
+## Update 2026-06-12 — Modell-Politik + Cron retired
+- Session-Cron d24e0452 GELÖSCHT (lud das 173-S-PDF jede Runde neu → Fable-Drain).
+- Modell-Tiering: Fable = nur Denken/Design/Verdikte/Orchestrator. Mechanik (clone/download/transkribieren/scaffold) → Haiku/Sonnet-Subagent ODER Codex (CODEX-BRIEF.md). Subagenten IMMER mit vollständigem self-contained Prompt spawnen (nie abgeschnitten).
+- Autonomer Fortschritt jetzt über Codex (lokal, kostet kein Fable) + on-demand Fable-Design. QUEUE.md bleibt Single Source of Build-Truth.
