@@ -19,3 +19,11 @@ Stand 2026-06-12. Vorbedingung erfüllt: Wissensschicht + alle Repos + Social-Or
 
 ## Status Queue
 K fertig · V (Videos) Metadaten+Analyse fertig, Transkripte offen (Codex-Limit) · R fertig · S Fundament fertig · Bürger-WOs offen (Bau-Phase).
+
+## Heinrichs Entscheidungen (2026-06-12)
+1. Hosting: **VPS-Deploy starten** → SSH-Zugang von Heinrich nötig (HITL).
+2. Erster Bürger: **Infra-Memory zuerst** (agentmemory).
+3. Airdrop-Farm: **endgültig gedroppt** (Files via git rm entfernt, aus pillars.json/INDEX raus).
+4. Infra-Tools: **agentmemory + headroom jetzt installieren**.
+
+→ Nächste Schritte: (a) agentmemory + headroom installieren, (b) SSH einsammeln + VPS-Deploy-Plan, (c) Bürger-Bau startet mit Infra-Memory.
