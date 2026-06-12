@@ -109,3 +109,7 @@ json/*.png
 json/*.jpg
 json/*.xlsx
 json/*.ics
+
+# Agent-City repo evaluation clones (not tracked)
+tools/_repo-eval/
+apps/nova/agents/city/_knowledge/events.jsonl
