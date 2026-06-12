@@ -5,7 +5,7 @@ pillar: infra
 model: sonnet
 hitl: notify
 risk: none
-status: offen
+status: fertig
 quelle: city/_master/ARCHITECTURE.md §3 + city/03_agent-hacks-skills.md (soul-transplant, method-actor)
 ---
 
