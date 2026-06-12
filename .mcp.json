@@ -2,7 +2,17 @@
   "mcpServers": {
     "trigger": {
       "command": "npx",
-      "args": ["trigger.dev@4.4.0", "mcp"]
+      "args": [
+        "trigger.dev@4.4.0",
+        "mcp"
+      ]
+    },
+    "agentmemory": {
+      "command": "npx",
+      "args": [
+        "-y",
+        "@agentmemory/mcp"
+      ]
     }
   }
 }

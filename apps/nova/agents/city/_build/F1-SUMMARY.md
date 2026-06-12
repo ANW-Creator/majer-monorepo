@@ -27,3 +27,9 @@ K fertig · V (Videos) Metadaten+Analyse fertig, Transkripte offen (Codex-Limit)
 4. Infra-Tools: **agentmemory + headroom jetzt installieren**.
 
 → Nächste Schritte: (a) agentmemory + headroom installieren, (b) SSH einsammeln + VPS-Deploy-Plan, (c) Bürger-Bau startet mit Infra-Memory.
+
+## Umsetzung (2026-06-12, Forts.)
+- agentmemory MCP gewired in Projekt-`.mcp.json` (npx @agentmemory/mcp, 0.9.27). Lädt bei Claude-Code-Neustart. = erster Infra-Memory-Bürger.
+- Native-Skills (npx skills add) bewusst übersprungen (Skill-Liste eh groß; 53 Memory-Tools kommen via MCP).
+- headroom: bare npm = falsche Lib (headroom.js). Sauberer WO-INF-headroom angelegt statt Blind-Install.
+- OFFEN/HITL: SSH-Zugang VPS (Hostinger) für Always-On-Deploy.
