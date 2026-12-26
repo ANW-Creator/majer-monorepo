@@ -70,7 +70,7 @@
     {
       "parameters": {
         "method": "POST",
-        "url": "https://api.apify.com/v2/acts/compass~google-maps-extractor/run-sync?token=apify_api_8tZJaGxvs9ZkkfFXV5eaqEOCDHpGln2TnJno",
+        "url": "https://api.apify.com/v2/acts/compass~google-maps-extractor/run-sync?token=YOUR API KEY",
         "sendHeaders": true,
         "headerParameters": {
           "parameters": [
